@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Ultra Properties</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&family=Martian+Mono:wght@500;700&display=swap">
+<style>
+  :root {
+    color-scheme: dark;
+    --felt: #0c231a;
+    --felt-2: #123226;
+    --felt-3: #1a4234;
+    --paper: #f1ead6;
+    --paper-ink: #1d2a22;
+    --paper-muted: #6b6f5e;
+    --gold: #f2c14e;
+    --gold-deep: #c8912a;
+    --text: #eaf2ea;
+    --muted: #8fa89a;
+    --line: rgba(234, 242, 234, 0.12);
+    --good: #57d68d;
+    --display: "Bungee", "Impact", "Arial Black", sans-serif;
+    --body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "Martian Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; }
+  body {
+    background:
+      radial-gradient(ellipse 90% 60% at 50% -10%, rgba(242,193,78,0.10), transparent 60%),
+      repeating-linear-gradient(45deg, rgba(255,255,255,0.012) 0 2px, transparent 2px 6px),
+      var(--felt);
+    background-attachment: fixed;
+    color: var(--text);
+    font-family: var(--body);
+    font-size: 15px;
+    line-height: 1.45;
+    min-height: 100vh;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+  .wrap { max-width: 1100px; margin: 0 auto; padding-inline: 16px; padding-block: 0 48px; }
+
+  /* ---------- Top bar ---------- */
+  .bar {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 10;
+    background: linear-gradient(var(--felt) 70%, rgba(12,35,26,0.92));
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(6px);
+  }
+  .bar-inner {
+    max-width: 1100px; margin: 0 auto; padding: 12px 16px;
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  }
+  .logo { font-family: var(--display); font-size: 20px; letter-spacing: 0.02em; color: var(--gold); line-height: 1; }
+  .logo small { display: block; font-family: var(--body); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin-top: 4px; }
+  .player {
+    margin-left: auto; display: flex; align-items: center; gap: 10px;
+    background: var(--felt-2); border: 1px solid var(--line); border-radius: 999px;
+    padding: 4px 14px 4px 4px;
+  }
+  .player .av { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; background: var(--felt-3); }
+  .player .nm { font-weight: 800; max-width: 12ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .player .edit { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+
+  /* ---------- Vault (money) ---------- */
+  .vault {
+    display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: center;
+    margin-top: 24px; padding: 22px 24px;
+    background: linear-gradient(160deg, var(--felt-2), var(--felt));
+    border: 1px solid var(--line); border-radius: 18px;
+  }
+  .label { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .cash {
+    font-family: var(--display); font-size: clamp(38px, 8vw, 68px); line-height: 1.05; color: var(--gold);
+    text-shadow: 0 2px 0 var(--gold-deep), 0 0 30px rgba(242,193,78,0.25);
+    font-variant-numeric: tabular-nums; word-break: break-all;
+  }
+  .cash.inf { font-size: clamp(54px, 11vw, 96px); }
+  .rate { font-family: var(--mono); font-size: 14px; color: var(--good); margin-top: 4px; }
+  .stats { display: flex; gap: 22px; flex-wrap: wrap; margin-top: 14px; }
+  .stats div b { display: block; font-family: var(--mono); font-size: 14px; color: var(--text); font-weight: 700; }
+
+  .hustle {
+    position: relative; width: 136px; height: 136px; border-radius: 50%;
+    border: none; background: radial-gradient(circle at 35% 30%, #ffe08a, var(--gold) 45%, var(--gold-deep));
+    box-shadow: 0 6px 0 #8a611a, 0 10px 24px rgba(0,0,0,0.4);
+    color: var(--paper-ink); display: grid; place-items: center; text-align: center;
+    transition: transform 0.06s ease, box-shadow 0.06s ease; user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  .hustle:active { transform: translateY(5px); box-shadow: 0 1px 0 #8a611a, 0 4px 10px rgba(0,0,0,0.4); }
+  .hustle .big { font-size: 38px; line-height: 1; }
+  .hustle .t { font-family: var(--display); font-size: 14px; }
+  .hustle .s { font-family: var(--mono); font-size: 10px; }
+  .pop {
+    position: fixed; pointer-events: none; font-family: var(--display); color: var(--gold); font-size: 18px;
+    text-shadow: 0 2px 0 #000; animation: rise 0.9s ease-out forwards; z-index: 50;
+  }
+  @keyframes rise { to { transform: translateY(-70px); opacity: 0; } }
+
+  /* ---------- Controls ---------- */
+  .row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 34px; margin-bottom: 14px; }
+  h2 { font-family: var(--display); font-weight: 400; font-size: 22px; margin: 0; letter-spacing: 0.01em; text-wrap: balance; }
+  .seg { display: inline-flex; background: var(--felt-2); border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
+  .seg button { border: none; background: none; padding: 6px 12px; border-radius: 7px; font-weight: 800; font-size: 13px; color: var(--muted); }
+  .seg button[aria-pressed="true"] { background: var(--gold); color: var(--paper-ink); }
+
+  /* ---------- Deeds ---------- */
+  .deeds { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+  .deed {
+    background: var(--paper); color: var(--paper-ink); border-radius: 6px; overflow: hidden;
+    display: flex; flex-direction: column; box-shadow: 0 3px 0 rgba(0,0,0,0.35);
+    position: relative; transition: transform 0.12s ease, opacity 0.2s;
+  }
+  .deed.locked { opacity: 0.55; }
+  .deed.can:hover { transform: translateY(-2px); }
+  .band {
+    background: var(--band); color: #fff; padding: 10px 12px 8px; text-align: center;
+    border: 3px solid var(--paper); border-bottom: none;
+  }
+  .band .no { font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; opacity: 0.85; }
+  .band .title { font-family: var(--display); font-size: 15px; line-height: 1.15; text-shadow: 0 1px 0 rgba(0,0,0,0.3); }
+  .deed .body { padding: 10px 14px 12px; display: grid; gap: 6px; flex: 1; }
+  .emoji { font-size: 34px; text-align: center; line-height: 1.2; }
+  .line { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; border-bottom: 1px dotted rgba(29,42,34,0.25); padding-bottom: 4px; }
+  .line span { color: var(--paper-muted); }
+  .line b { font-family: var(--mono); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .owned { position: absolute; top: 6px; right: 8px; background: var(--paper-ink); color: var(--gold); font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
+  .meter { height: 5px; background: rgba(29,42,34,0.12); border-radius: 3px; overflow: hidden; }
+  .meter i { display: block; height: 100%; background: var(--paper-ink); width: 0; }
+  .buy {
+    margin-top: 4px; border: none; border-radius: 6px; padding: 9px 10px; font-weight: 800; font-size: 14px;
+    background: var(--paper-ink); color: var(--gold);
+  }
+  .buy:disabled { background: rgba(29,42,34,0.15); color: var(--paper-muted); cursor: not-allowed; }
+  .deed.final .band { background: linear-gradient(90deg, #ff5f6d, #ffc371, #6dd5ed, #b06ab3, #ff5f6d); background-size: 300% 100%; animation: shimmer 6s linear infinite; }
+  @keyframes shimmer { to { background-position: 300% 0; } }
+
+  /* ---------- Special shop ---------- */
+  .shop {
+    margin-top: 34px; padding: 18px 20px 20px; border-radius: 18px;
+    background: linear-gradient(160deg, #2a1f06, #1a1404); border: 1px solid rgba(242,193,78,0.45);
+  }
+  .shop .row { margin: 0 0 6px; }
+  .shop h2 { color: var(--gold); }
+  .shop .note { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+  .shop-lock { display: grid; gap: 8px; }
+  .shop-lock .meter { background: rgba(242,193,78,0.15); height: 8px; }
+  .shop-lock .meter i { background: var(--gold); }
+  .boosts { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
+  .boost {
+    border: 1px solid rgba(242,193,78,0.35); border-radius: 12px; padding: 12px 8px; background: rgba(0,0,0,0.25);
+    display: grid; gap: 4px; justify-items: center; text-align: center;
+  }
+  .boost .x { font-family: var(--display); font-size: 26px; color: var(--gold); line-height: 1; }
+  .boost .pr { font-family: var(--mono); font-size: 12px; color: var(--text); }
+  .boost.owned { background: var(--gold); border-color: var(--gold); }
+  .boost.owned .x, .boost.owned .pr { color: var(--paper-ink); }
+  .boost button {
+    width: 100%; margin-top: 4px; border: none; border-radius: 7px; padding: 7px 4px; font-weight: 800; font-size: 12px;
+    background: var(--gold); color: var(--paper-ink);
+  }
+  .boost button:disabled { background: rgba(255,255,255,0.08); color: var(--muted); cursor: not-allowed; }
+  .boost.owned button { background: var(--paper-ink); color: var(--gold); }
+
+  .foot { margin-top: 36px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: space-between; align-items: center; color: var(--muted); font-size: 13px; }
+  .ghost { background: none; border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; color: var(--muted); font-size: 13px; }
+  .ghost.danger { color: #ff8a80; border-color: rgba(255,138,128,0.35); }
+
+  /* ---------- Modal ---------- */
+  .scrim { position: fixed; inset: 0; z-index: 100; background: rgba(4,12,9,0.78); display: grid; place-items: center; padding: 16px; }
+  .card {
+    width: 100%; max-width: 440px; background: var(--paper); color: var(--paper-ink); border-radius: 10px; overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+  .card .band { background: var(--felt-3); padding: 16px; }
+  .card .band .title { font-size: 20px; color: var(--gold); }
+  .card .inner { padding: 18px; display: grid; gap: 14px; }
+  .card label { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 800; color: var(--paper-muted); }
+  .card input {
+    width: 100%; font: inherit; font-size: 17px; font-weight: 600; padding: 10px 12px; border-radius: 8px;
+    border: 2px solid rgba(29,42,34,0.2); background: #fff; color: var(--paper-ink); color-scheme: light;
+  }
+  .avatars { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .avatars button {
+    aspect-ratio: 1; max-width: 100%; font-size: 26px; border-radius: 10px; border: 2px solid transparent;
+    background: rgba(29,42,34,0.07); display: grid; place-items: center; padding: 0;
+  }
+  .avatars button[aria-pressed="true"] { border-color: var(--paper-ink); background: var(--gold); }
+  .primary { border: none; border-radius: 8px; padding: 12px; font-family: var(--display); font-size: 16px; background: var(--paper-ink); color: var(--gold); }
+  .card p { margin: 0; }
+  .confirm-row { display: flex; gap: 8px; }
+  .confirm-row button { flex: 1; }
+  .codes-btn {
+    margin-left: auto; border: 1px solid var(--gold); background: none; color: var(--gold);
+    border-radius: 999px; padding: 8px 14px; font-weight: 800; font-size: 13px; letter-spacing: 0.06em;
+  }
+  .codes-btn + .player { margin-left: 0; }
+  .msg { font-weight: 800; font-size: 14px; min-height: 1.4em; }
+  .msg.ok { color: #1e7a45; }
+  .msg.bad { color: #b3261e; }
+  .alt { border: 2px solid var(--paper-ink); background: none; border-radius: 8px; padding: 10px; font-weight: 800; }
+
+  @media (max-width: 560px) {
+    .vault { grid-template-columns: 1fr; }
+    .hustle { width: 100%; height: 76px; border-radius: 14px; grid-auto-flow: column; justify-content: center; gap: 14px; }
+    .hustle .big { font-size: 28px; }
+    .player .edit { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pop, .deed.final .band { animation: none; }
+    .pop { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="bar-inner">
+    <div class="logo">ULTRA PROPERTIES<small>From lemonade to the omniverse</small></div>
+    <button class="codes-btn" id="codesBtn" type="button">🎁 CODES</button>
+    <button class="player" id="playerBtn" type="button" aria-label="Edit your name and avatar">
+      <span class="av" id="pAv">😎</span>
+      <span class="nm" id="pName">Tycoon</span>
+      <span class="edit">Edit</span>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="vault" aria-live="polite">
+    <div>
+      <div class="label">Cash on hand</div>
+      <div class="cash" id="cash">$5K</div>
+      <div class="rate" id="rate">+$0 / sec</div>
+      <div class="stats">
+        <div><span class="label">Properties</span><b id="sOwned">0</b></div>
+        <div><span class="label">Lifetime earned</span><b id="sEarned">$0</b></div>
+        <div><span class="label">Money boost</span><b id="sBoost">1x</b></div>
+        <div><span class="label">Next goal</span><b id="sGoal">🍋 Lemonade Stand</b></div>
+      </div>
+    </div>
+    <button class="hustle" id="hustle" type="button">
+      <span class="big">💼</span>
+      <span><span class="t">HUSTLE</span><br><span class="s" id="tapVal">+$100</span></span>
+    </button>
+  </section>
+
+  <section class="shop" id="shop">
+    <div class="row"><h2>✨ Special Shop</h2></div>
+    <div class="shop-lock" id="shopLock">
+      <p class="note">Reach <b>$1SX</b> cash to unlock money boosts that multiply everything you earn.</p>
+      <div class="meter" aria-hidden="true"><i id="shopMeter"></i></div>
+      <span class="label" id="shopProgress">$0 of $1SX</span>
+    </div>
+    <div id="shopOpen" hidden>
+      <p class="note">Boosts multiply all your income and your Hustle. Buy them in order; your highest boost is the one that counts.</p>
+      <div class="boosts" id="boosts"></div>
+    </div>
+  </section>
+
+  <div class="row">
+    <h2>Property Deeds</h2>
+    <div class="seg" role="group" aria-label="Buy amount">
+      <button type="button" data-mode="1" aria-pressed="true">x1</button>
+      <button type="button" data-mode="10" aria-pressed="false">x10</button>
+      <button type="button" data-mode="max" aria-pressed="false">Max</button>
+    </div>
+  </div>
+
+  <section class="deeds" id="deeds"></section>
+
+  <div class="foot">
+    <span>K · M · B · T · QA · QI · SX · SP · OC · N · DC · UN · DU · TR · QU · QD · SD · ST · ♾. Progress saves automatically in this browser.</span>
+    <button class="ghost danger" id="resetBtn" type="button">Start over</button>
+  </div>
+</main>
+
+<div class="scrim" id="profileModal" hidden>
+  <form class="card" id="profileForm">
+    <div class="band"><div class="title">Your Tycoon Profile</div></div>
+    <div class="inner">
+      <div>
+        <label for="nameInput">Name</label>
+        <input id="nameInput" maxlength="18" autocomplete="off" placeholder="Enter your tycoon name" required>
+      </div>
+      <div>
+        <label>Avatar</label>
+        <div class="avatars" id="avatarGrid"></div>
+      </div>
+      <button class="primary" type="submit" id="profileSubmit">START BUILDING</button>
+    </div>
+  </form>
+</div>
+
+<div class="scrim" id="codesModal" hidden>
+  <form class="card" id="codesForm">
+    <div class="band"><div class="title">Redeem a Code</div></div>
+    <div class="inner">
+      <div>
+        <label for="codeInput">Code</label>
+        <input id="codeInput" maxlength="24" autocomplete="off" autocapitalize="characters" placeholder="Enter a code">
+      </div>
+      <div class="msg" id="codeMsg" aria-live="polite"></div>
+      <div class="confirm-row">
+        <button class="alt" type="button" id="codesClose">Close</button>
+        <button class="primary" type="submit">REDEEM</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="scrim" id="confirmModal" hidden>
+  <div class="card">
+    <div class="band"><div class="title">Start over?</div></div>
+    <div class="inner">
+      <p>This wipes your cash and every property you own. Your name and avatar stay.</p>
+      <div class="confirm-row">
+        <button class="alt" type="button" id="cancelReset">Keep playing</button>
+        <button class="primary" type="button" id="doReset">WIPE IT</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="scrim" id="winModal" hidden>
+  <div class="card">
+    <div class="band" style="background:linear-gradient(90deg,#ff5f6d,#ffc371,#6dd5ed,#b06ab3)"><div class="title" style="color:#fff">OMNIVERSE CONQUERED</div></div>
+    <div class="inner">
+      <p style="font-size:40px;text-align:center">👑</p>
+      <p id="winText">You own the Omniverse Empire. It earns you $100DC every second.</p>
+      <button class="primary" type="button" id="winClose">KEEP RULING</button>
+    </div>
+  </div>
+</div>
+
+<div class="scrim" id="infModal" hidden>
+  <div class="card">
+    <div class="band" style="background:linear-gradient(90deg,#b06ab3,#6dd5ed,#ffc371,#ff5f6d)"><div class="title" style="color:#fff">INFINITY REACHED</div></div>
+    <div class="inner">
+      <p style="font-size:48px;text-align:center">♾️</p>
+      <p id="infText">You went past 999.999ST. Your money is now unlimited.</p>
+      <button class="primary" type="button" id="infClose">BUY EVERYTHING</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const SUFFIX = ["", "K", "M", "B", "T", "QA", "QI", "SX", "SP", "OC", "N", "DC", "UN", "DU", "TR", "QU", "QD", "SD", "ST"];
+  const E = (n, p) => n * Math.pow(10, p);
+  // Past 999.999ST (10^57) there are no more names: your money becomes infinite.
+  const INFINITY_AT = E(1,57);
+
+  const PROPS = [
+    ["🍋", "Lemonade Stand",         E(5,3),   100],
+    ["🍔", "Burger Shop",            E(50,3),  E(1,3)],
+    ["☕", "Coffee Shop",            E(500,3), E(10,3)],
+    ["🍕", "Pizza Restaurant",       E(5,6),   E(100,3)],
+    ["🏪", "Supermarket",            E(50,6),  E(1,6)],
+    ["🏨", "Luxury Hotel",           E(500,6), E(10,6)],
+    ["🏢", "Office Building",        E(5,9),   E(100,6)],
+    ["🏬", "Shopping Mall",          E(50,9),  E(1,9)],
+    ["🏭", "Mega Factory",           E(500,9), E(10,9)],
+    ["🚗", "Car Manufacturer",       E(5,12),  E(100,9)],
+    ["✈️", "Airline Company",        E(50,12), E(1,12)],
+    ["🚢", "Shipping Empire",        E(500,12),E(10,12)],
+    ["🛰️", "Space Company",          E(5,15),  E(100,12)],
+    ["🌎", "Global Corporation",     E(50,15), E(1,15)],
+    ["🌙", "Moon Mining Company",    E(500,15),E(10,15)],
+    ["☀️", "Solar Empire",           E(5,18),  E(100,15)],
+    ["🪐", "Planet Corporation",     E(50,18), E(1,18)],
+    ["🌌", "Galaxy Corporation",     E(500,18),E(10,18)],
+    ["🌠", "Galactic Empire",        E(5,21),  E(100,18)],
+    ["🌀", "Galaxy Network",         E(50,21), E(1,21)],
+    ["🌌", "Universe Corporation",   E(500,21),E(10,21)],
+    ["💫", "Universal Empire",       E(5,24),  E(100,21)],
+    ["♾️", "Reality Corporation",    E(50,24), E(1,24)],
+    ["♾️", "Multiverse Corporation", E(500,24),E(10,24)],
+    ["♾️", "Infinite Empire",        E(5,27),  E(100,24)],
+    ["♾️", "Dimension Corporation",  E(50,27), E(1,27)],
+    ["♾️", "Everything Corporation", E(500,27),E(10,27)],
+    ["♾️", "Infinity Business",      E(5,30),  E(100,27)],
+    ["♾️", "Infinite Corporation",   E(50,30), E(1,30)],
+    ["♾️", "Omniverse Empire",       E(1,33),  E(100,33)],
+  ].map(([emoji, name, cost, income], i) => ({ emoji, name, cost, income, i }));
+
+  // Deed band colors climb from street-level to cosmic.
+  const BANDS = ["#d9a21b","#c8553d","#7a4b2a","#c0392b","#2e8b57","#8e44ad","#34495e","#d35400","#5d6d7e","#1f6fb2",
+                 "#2980b9","#16607a","#3b3f8f","#1e8449","#6c7a89","#e67e22","#b9770e","#4a235a","#512e5f","#1b4f72",
+                 "#283593","#6a1b9a","#880e4f","#4527a0","#311b92","#1a237e","#004d40","#b71c1c","#263238","#000"];
+
+  const AVATARS = ["😎","🤑","🧑‍💼","👩‍💼","👨‍💼","🤠","🦁","🐯","🦊","🐶","🐱","🐸","🐧","🦄","🐉","🤖","👽","🧙","🦸","🥷","👑","💎","🚀","🦈"];
+
+  const KEY = "ultra-properties-v1";
+  const fresh = () => ({ cash: 5000, owned: PROPS.map(() => 0), earned: 0, won: false, infinite: false, codes: [], shop: false, boost: -1 });
+  let profile = { name: "", avatar: "😎" };
+  let game = fresh();
+  let mode = "1";
+
+  // ---------- Formatting ----------
+  function fmt(n) {
+    if (!isFinite(n) || n >= INFINITY_AT) return "$♾";
+    if (n < 1000) return "$" + Math.floor(n).toLocaleString();
+    let tier = Math.min(Math.floor(Math.log10(n) / 3), SUFFIX.length - 1);
+    let v = n / Math.pow(10, tier * 3);
+    let s = v >= 100 ? Math.floor(v).toString() : v >= 10 ? (Math.floor(v * 10) / 10).toString() : (Math.floor(v * 100) / 100).toString();
+    if (v >= 1000) s = Math.floor(v).toLocaleString();
+    return "$" + s + SUFFIX[tier];
+  }
+
+  // ---------- Save / load ----------
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify({ profile, game: { ...game, cash: isFinite(game.cash) ? game.cash : "inf", earned: isFinite(game.earned) ? game.earned : "inf" }, t: Date.now() })); } catch (e) {}
+  }
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return null;
+      const d = JSON.parse(raw);
+      if (d.profile) profile = d.profile;
+      if (d.game) {
+        game = { ...fresh(), ...d.game };
+        if (game.cash === "inf") game.cash = Infinity;
+        if (game.earned === "inf") game.earned = Infinity;
+        game.owned = PROPS.map((_, i) => d.game.owned?.[i] || 0);
+        game.codes = Array.isArray(d.game.codes) ? d.game.codes : [];
+        game.boost = Number.isInteger(d.game.boost) ? d.game.boost : -1;
+        game.shop = !!d.game.shop;
+      }
+      return d.t || null;
+    } catch (e) { return null; }
+  }
+
+  // Special shop: each boost costs 100x the one before it.
+  const SHOP_UNLOCK = E(1,21);
+  const BOOSTS = [
+    [2,   E(5,21)],
+    [3,   E(500,21)],
+    [4,   E(50,24)],
+    [5,   E(5,27)],
+    [10,  E(500,27)],
+    [25,  E(50,30)],
+    [50,  E(5,33)],
+    [100, E(500,33)],
+  ].map(([mult, cost]) => ({ mult, cost }));
+  const multiplier = () => game.boost >= 0 ? BOOSTS[game.boost].mult : 1;
+
+  const income = () => PROPS.reduce((s, p, i) => game.owned[i] ? s + p.income * game.owned[i] : s, 0) * multiplier();
+  const tapValue = () => Math.max(100, income() * 0.1);
+
+  // ---------- Build deeds ----------
+  const deedsEl = document.getElementById("deeds");
+  const cards = PROPS.map((p, i) => {
+    const el = document.createElement("article");
+    el.className = "deed" + (i === PROPS.length - 1 ? " final" : "");
+    el.style.setProperty("--band", BANDS[i]);
+    el.innerHTML = `
+      <div class="band"><div class="no">DEED Nº ${String(i + 1).padStart(2, "0")}</div><div class="title">${p.name}</div></div>
+      <span class="owned" hidden></span>
+      <div class="body">
+        <div class="emoji">${p.emoji}</div>
+        <div class="line"><span>Price</span><b>${fmt(p.cost)}</b></div>
+        <div class="line"><span>Earns</span><b>${isFinite(p.income) ? fmt(p.income) : "♾️"}/sec</b></div>
+        <div class="meter" aria-hidden="true"><i></i></div>
+        <button class="buy" type="button">Buy</button>
+      </div>`;
+    const btn = el.querySelector(".buy");
+    btn.addEventListener("click", () => buy(i));
+    deedsEl.appendChild(el);
+    return { el, btn, badge: el.querySelector(".owned"), meter: el.querySelector(".meter i") };
+  });
+
+  function qtyFor(i) {
+    const p = PROPS[i];
+    if (!isFinite(game.cash)) return mode === "max" ? 1000 : Number(mode);
+    const afford = Math.floor(game.cash / p.cost);
+    if (mode === "max") return Math.max(afford, 1);
+    return Number(mode);
+  }
+
+  function buy(i) {
+    const p = PROPS[i];
+    const q = qtyFor(i);
+    const total = p.cost * q;
+    if (game.cash < total) return;
+    game.cash -= total;
+    game.owned[i] += q;
+    if (i === PROPS.length - 1) {
+      if (!game.won) { game.won = true; showWin(); }
+    }
+    save();
+    render();
+  }
+
+  // ---------- Render ----------
+  const $ = id => document.getElementById(id);
+  // ---------- Build boosts ----------
+  const boostEls = BOOSTS.map((b, i) => {
+    const el = document.createElement("div");
+    el.className = "boost";
+    el.innerHTML = `<div class="x">${b.mult}x</div><div class="pr">${fmt(b.cost)}</div><button type="button">Buy</button>`;
+    const btn = el.querySelector("button");
+    btn.addEventListener("click", () => {
+      if (i !== game.boost + 1 || game.cash < b.cost) return;
+      game.cash -= b.cost;
+      game.boost = i;
+      save(); render();
+    });
+    $("boosts").appendChild(el);
+    return { el, btn };
+  });
+
+  function renderShop() {
+    if (!game.shop && game.cash >= SHOP_UNLOCK) game.shop = true;
+    $("shopLock").hidden = game.shop;
+    $("shopOpen").hidden = !game.shop;
+    if (!game.shop) {
+      $("shopMeter").style.width = Math.min(100, game.cash / SHOP_UNLOCK * 100).toFixed(1) + "%";
+      $("shopProgress").textContent = `${fmt(game.cash)} of $1SX`;
+      return;
+    }
+    BOOSTS.forEach((b, i) => {
+      const { el, btn } = boostEls[i];
+      const owned = i <= game.boost;
+      el.classList.toggle("owned", owned);
+      if (owned) { btn.disabled = true; btn.textContent = i === game.boost ? "Active" : "Owned"; }
+      else if (i > game.boost + 1) { btn.disabled = true; btn.textContent = `Needs ${BOOSTS[i - 1].mult}x`; }
+      else { btn.disabled = game.cash < b.cost; btn.textContent = "Buy"; }
+    });
+  }
+
+  function checkInfinity() {
+    if (game.cash >= INFINITY_AT) game.cash = Infinity;
+    if (game.earned >= INFINITY_AT) game.earned = Infinity;
+    if (!isFinite(game.cash) && !game.infinite) {
+      game.infinite = true;
+      save();
+      $("infText").textContent = `${profile.avatar} ${profile.name || "Tycoon"}, you went past 999.999ST. Your money is now unlimited.`;
+      $("infModal").hidden = false;
+    }
+  }
+
+  function render() {
+    checkInfinity();
+    const inc = income();
+    const cashEl = $("cash");
+    cashEl.textContent = fmt(game.cash);
+    cashEl.classList.toggle("inf", !isFinite(game.cash));
+    $("rate").textContent = "+" + (isFinite(inc) ? fmt(inc) : "$♾") + " / sec";
+    $("tapVal").textContent = "+" + fmt(tapValue());
+    $("sOwned").textContent = game.owned.reduce((a, b) => a + b, 0).toLocaleString();
+    $("sEarned").textContent = fmt(game.earned);
+    $("sBoost").textContent = multiplier() + "x";
+    renderShop();
+    const next = PROPS.find((p, i) => !game.owned[i]);
+    $("sGoal").textContent = next ? `${next.emoji} ${next.name}` : "♾️ Everything owned";
+
+    PROPS.forEach((p, i) => {
+      const c = cards[i];
+      const q = qtyFor(i);
+      const total = p.cost * q;
+      const can = game.cash >= total ;
+      c.btn.disabled = !can;
+      c.btn.textContent = `Buy ${q > 1 ? "x" + q.toLocaleString() + " " : ""}· ${fmt(total)}`;
+      c.el.classList.toggle("can", can);
+      c.el.classList.toggle("locked", !can && !game.owned[i]);
+      c.badge.hidden = !game.owned[i];
+      c.badge.textContent = "×" + game.owned[i].toLocaleString();
+      const pct = isFinite(game.cash) ? Math.min(1, game.cash / p.cost) : 1;
+      c.meter.style.width = (pct * 100).toFixed(1) + "%";
+    });
+
+    $("pAv").textContent = profile.avatar;
+    $("pName").textContent = profile.name || "Tycoon";
+  }
+
+  // ---------- Loop ----------
+  let last = performance.now();
+  function tick(now) {
+    const dt = Math.min((now - last) / 1000, 5);
+    last = now;
+    const gain = income() * dt;
+    if (gain > 0) { game.cash += gain; game.earned += gain; }
+  }
+  setInterval(() => { tick(performance.now()); render(); }, 100);
+  setInterval(save, 5000);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
+
+  // ---------- Hustle ----------
+  $("hustle").addEventListener("click", (e) => {
+    const v = tapValue();
+    game.cash += v; game.earned += v;
+    const pop = document.createElement("div");
+    pop.className = "pop";
+    pop.textContent = "+" + fmt(v);
+    const r = e.currentTarget.getBoundingClientRect();
+    pop.style.left = (e.clientX || r.left + r.width / 2) - 20 + "px";
+    pop.style.top = (e.clientY || r.top) - 20 + "px";
+    document.body.appendChild(pop);
+    setTimeout(() => pop.remove(), 900);
+    render();
+  });
+
+  // ---------- Buy mode ----------
+  document.querySelectorAll(".seg button").forEach(b => b.addEventListener("click", () => {
+    mode = b.dataset.mode;
+    document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+    render();
+  }));
+
+  // ---------- Profile ----------
+  const grid = $("avatarGrid");
+  let pick = profile.avatar;
+  AVATARS.forEach(a => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = a; b.setAttribute("aria-label", "Avatar " + a);
+    b.addEventListener("click", () => { pick = a; syncAvatars(); });
+    grid.appendChild(b);
+  });
+  function syncAvatars() { grid.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.textContent === pick ? "true" : "false")); }
+  function openProfile(first) {
+    pick = profile.avatar;
+    $("nameInput").value = profile.name;
+    $("profileSubmit").textContent = first ? "START BUILDING" : "SAVE PROFILE";
+    syncAvatars();
+    $("profileModal").hidden = false;
+    setTimeout(() => $("nameInput").focus(), 50);
+  }
+  $("profileForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const n = $("nameInput").value.trim();
+    if (!n) return;
+    profile = { name: n, avatar: pick };
+    $("profileModal").hidden = true;
+    save(); render();
+  });
+  $("playerBtn").addEventListener("click", () => openProfile(false));
+
+  // ---------- Codes ----------
+  const CODES = { "AUSTIN": E(250, 12), "0308": E(3, 15), "BONUS": E(10, 24) };
+  function openCodes() {
+    $("codeInput").value = "";
+    $("codeMsg").textContent = "";
+    $("codeMsg").className = "msg";
+    $("codesModal").hidden = false;
+    setTimeout(() => $("codeInput").focus(), 50);
+  }
+  $("codesBtn").addEventListener("click", openCodes);
+  $("codesClose").addEventListener("click", () => { $("codesModal").hidden = true; });
+  $("codesForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const code = $("codeInput").value.trim().toUpperCase();
+    const msg = $("codeMsg");
+    if (!code) return;
+    if (!(code in CODES)) { msg.className = "msg bad"; msg.textContent = "That code doesn't exist. Check the spelling and try again."; return; }
+    if (game.codes.includes(code)) { msg.className = "msg bad"; msg.textContent = "You already redeemed " + code + "."; return; }
+    const v = CODES[code];
+    game.cash += v; game.earned += v;
+    game.codes.push(code);
+    msg.className = "msg ok";
+    msg.textContent = "Redeemed " + code + ": +" + fmt(v) + " added to your cash!";
+    $("codeInput").value = "";
+    save(); render();
+  });
+
+  // ---------- Reset / win ----------
+  $("resetBtn").addEventListener("click", () => { $("confirmModal").hidden = false; });
+  $("cancelReset").addEventListener("click", () => { $("confirmModal").hidden = true; });
+  $("doReset").addEventListener("click", () => { game = fresh(); $("confirmModal").hidden = true; save(); render(); });
+  function showWin() {
+    $("winText").textContent = `${profile.avatar} ${profile.name || "Tycoon"}, you own the Omniverse Empire. It earns you $100DC every second.`;
+    $("winModal").hidden = false;
+  }
+  $("infClose").addEventListener("click", () => { $("infModal").hidden = true; });
+  $("winClose").addEventListener("click", () => { $("winModal").hidden = true; });
+
+  // ---------- Boot ----------
+  const savedAt = load();
+  if (savedAt) {
+    // Offline earnings, capped at 8 hours.
+    const away = Math.min((Date.now() - savedAt) / 1000, 8 * 3600);
+    const g = income() * away;
+    if (g > 0) { game.cash += g; game.earned += g; }
+  }
+  render();
+  if (!profile.name) openProfile(true);
+})();
+</script>
+</body>
+</html>

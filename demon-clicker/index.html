@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Demon Clicker</title>
+<style>
+  :root {
+    --bg-0: #0a0304;
+    --bg-1: #1a0608;
+    --ember: #ff5a1f;
+    --ember-2: #ff9a3c;
+    --blood: #ff2740;
+    --gold: #ffd166;
+    --text: #ffe9d6;
+    --muted: #b98b7a;
+    --panel: rgba(30, 8, 10, 0.72);
+    --border: rgba(255, 150, 80, 0.25);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-0);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+    user-select: none;
+  }
+
+  /* ---------- Background ---------- */
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse 70% 50% at 50% 100%, rgba(255,90,31,0.35), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 20% 0%, rgba(255,39,64,0.18), transparent 60%),
+      linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 60%, #240a0a 100%);
+  }
+
+  .embers {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .ember-particle {
+    position: absolute;
+    bottom: -20px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--ember-2), var(--ember) 60%, transparent 70%);
+    box-shadow: 0 0 8px 2px rgba(255,120,40,0.6);
+    animation: rise linear infinite;
+    opacity: 0.85;
+  }
+
+  @keyframes rise {
+    0% { transform: translateY(0) translateX(0); opacity: 0; }
+    10% { opacity: 0.9; }
+    100% { transform: translateY(-110vh) translateX(var(--drift, 20px)); opacity: 0; }
+  }
+
+  .vignette {
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 180px 60px rgba(0,0,0,0.85);
+    pointer-events: none;
+  }
+
+  /* ---------- Layout ---------- */
+  .stage {
+    position: relative;
+    z-index: 1;
+    height: 100dvh;
+    width: 100vw;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    width: 100%;
+    max-width: 480px;
+  }
+
+  .screen.active { display: flex; }
+
+  /* ---------- Panel ---------- */
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 40px 32px;
+    width: 100%;
+    backdrop-filter: blur(6px);
+    box-shadow: 0 0 0 1px rgba(255,90,31,0.08), 0 30px 80px -30px rgba(255,39,64,0.4), inset 0 1px 0 rgba(255,255,255,0.04);
+  }
+
+  .title {
+    font-size: clamp(34px, 9vw, 52px);
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin: 0 0 6px;
+    background: linear-gradient(180deg, var(--gold), var(--ember) 60%, var(--blood));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 40px rgba(255,90,31,0.5);
+    filter: drop-shadow(0 4px 0 rgba(0,0,0,0.4));
+  }
+
+  .horns {
+    font-size: 40px;
+    margin-bottom: 4px;
+    filter: drop-shadow(0 0 18px rgba(255,90,31,0.6));
+    animation: flicker 2.4s ease-in-out infinite;
+  }
+
+  @keyframes flicker {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    50% { transform: scale(1.08) rotate(-2deg); }
+  }
+
+  .tagline {
+    color: var(--muted);
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    margin-bottom: 28px;
+  }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    appearance: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    font-size: 16px;
+    padding: 16px 44px;
+    border-radius: 999px;
+    color: #2a0a06;
+    background: linear-gradient(180deg, var(--gold), var(--ember-2));
+    box-shadow: 0 10px 30px -8px rgba(255,120,40,0.7), inset 0 1px 0 rgba(255,255,255,0.5);
+    transition: transform 0.08s ease;
+  }
+
+  .btn:active { transform: scale(0.94); }
+
+  .btn-secondary {
+    background: transparent;
+    border: 1.5px solid var(--gold);
+    color: var(--gold);
+    box-shadow: none;
+    padding: 13px 32px;
+    font-size: 14px;
+  }
+
+  .hint {
+    margin-top: 18px;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .hint kbd {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-family: inherit;
+    color: var(--text);
+  }
+
+  /* ---------- Wallet ---------- */
+  .wallet-row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+
+  .coin-badge, .multiplier-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .multiplier-badge { color: var(--ember-2); }
+
+  /* ---------- Ranks table (start screen) ---------- */
+  .menu-links {
+    display: flex;
+    gap: 18px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 22px;
+  }
+
+  .text-link {
+    font-size: 12px;
+    color: var(--muted);
+    text-decoration: underline;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+  }
+
+  .ranks-table-wrap {
+    display: none;
+    margin-top: 14px;
+    max-height: 190px;
+    overflow-y: auto;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  .ranks-table-wrap.show { display: block; }
+
+  .ranks-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    text-align: left;
+  }
+
+  .ranks-table th {
+    position: sticky;
+    top: 0;
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    background: #1a0608;
+  }
+
+  .ranks-table td {
+    padding: 7px 10px;
+    border-bottom: 1px solid rgba(255,150,80,0.1);
+  }
+
+  .ranks-table td.rname { font-weight: 700; color: var(--ember-2); }
+
+  /* ---------- Game screen ---------- */
+  .countdown-num {
+    font-size: 120px;
+    font-weight: 900;
+    color: var(--gold);
+    text-shadow: 0 0 50px rgba(255,120,40,0.8);
+  }
+
+  .timer-wrap {
+    width: 100%;
+    height: 14px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    margin-bottom: 30px;
+  }
+
+  .timer-bar {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--ember));
+    transform-origin: left;
+    transition: transform 0.05s linear, background 0.3s ease;
+  }
+
+  .score-display {
+    font-size: 110px;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--text);
+    text-shadow: 0 0 40px rgba(255,90,31,0.5);
+    margin-bottom: 4px;
+  }
+
+  .score-display.pop { animation: pop 0.12s ease; }
+
+  @keyframes pop {
+    0% { transform: scale(1.28); }
+    100% { transform: scale(1); }
+  }
+
+  .score-label {
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-size: 12px;
+    margin-bottom: 26px;
+  }
+
+  .mash-btn {
+    width: 190px;
+    height: 190px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    background: radial-gradient(circle at 35% 30%, #ff9a3c, #ff2740 65%, #7a0f0f 100%);
+    box-shadow: 0 0 0 8px rgba(255,90,31,0.12), 0 20px 60px -15px rgba(255,39,64,0.7), inset 0 4px 12px rgba(255,255,255,0.25);
+    font-size: 56px;
+    color: white;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.4);
+  }
+
+  .mash-btn:active { transform: scale(0.93); }
+
+  .game-instruction {
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 18px;
+  }
+
+  /* ---------- Result screen ---------- */
+  .new-high {
+    color: var(--gold);
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-size: 13px;
+    margin-bottom: 10px;
+    animation: flicker 1.2s ease-in-out infinite;
+    display: none;
+  }
+
+  .new-high.show { display: block; }
+
+  .result-rank-emoji {
+    font-size: 54px;
+    margin-bottom: 6px;
+  }
+
+  .result-rank {
+    font-size: clamp(26px, 7vw, 38px);
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    background: linear-gradient(180deg, var(--gold), var(--blood));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 4px;
+  }
+
+  .result-score {
+    color: var(--text);
+    font-size: 15px;
+    margin-bottom: 6px;
+  }
+
+  .result-score b { color: var(--ember-2); font-size: 20px; }
+
+  .coin-gain {
+    color: var(--gold);
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: 0.3px;
+    margin-bottom: 20px;
+  }
+
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .stat-box {
+    flex: 1;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 10px;
+  }
+
+  .stat-box .label {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .stat-box .value {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .result-actions {
+    margin-top: 24px;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+    pointer-events: none;
+  }
+
+  .result-actions.show {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  .secondary-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+
+  /* ---------- Speed Shop ---------- */
+  .shop-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+
+  .shop-title {
+    font-size: 22px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--gold);
+    margin: 0;
+  }
+
+  .shop-tagline {
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: 0.3px;
+    margin-bottom: 22px;
+  }
+
+  .shop-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: min(440px, 50vh);
+    overflow-y: auto;
+    overflow-x: hidden;
+    text-align: left;
+    margin-bottom: 24px;
+    padding-right: 2px;
+  }
+
+  .shop-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+
+  .shop-item-name {
+    font-weight: 800;
+    font-size: 15px;
+    color: var(--text);
+  }
+
+  .shop-item-desc {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .shop-buy-btn {
+    appearance: none;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 0.3px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    color: #2a0a06;
+    background: linear-gradient(180deg, var(--gold), var(--ember-2));
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .shop-buy-btn:disabled {
+    cursor: default;
+    background: rgba(255,255,255,0.06);
+    color: var(--muted);
+  }
+
+  .shop-buy-btn.equipped {
+    background: rgba(255,209,102,0.15);
+    color: var(--gold);
+  }
+</style>
+</head>
+<body>
+
+<div class="backdrop">
+  <div class="embers" id="embers"></div>
+  <div class="vignette"></div>
+</div>
+
+<div class="stage">
+
+  <!-- START SCREEN -->
+  <div class="screen active" id="start-screen">
+    <div class="panel">
+      <div class="horns">😈</div>
+      <h1 class="title">Demon Clicker</h1>
+      <p class="tagline">Mash SPACE as fast as you can &mdash; 5 seconds on the clock.</p>
+      <div class="wallet-row">
+        <div class="coin-badge">🪙 <span id="coin-balance">0</span></div>
+        <div class="multiplier-badge" id="multiplier-badge" hidden>⚡ &times;<span id="multiplier-value">1</span> clicks</div>
+      </div>
+      <button class="btn" id="play-btn">Play</button>
+      <div class="hint">Press <kbd>Space</kbd> or tap Play to start</div>
+      <div class="menu-links">
+        <span class="text-link" id="ranks-toggle">View ranks &darr;</span>
+        <span class="text-link" id="shop-open-btn">Speed Shop &#128722;</span>
+      </div>
+      <div class="ranks-table-wrap" id="ranks-table-wrap">
+        <table class="ranks-table">
+          <thead><tr><th>Rank</th><th>Presses</th><th>Coins</th></tr></thead>
+          <tbody id="ranks-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- COUNTDOWN / GAME SCREEN -->
+  <div class="screen" id="game-screen">
+    <div class="panel" id="countdown-panel">
+      <div class="countdown-num" id="countdown-num">3</div>
+    </div>
+    <div class="panel" id="mash-panel" style="display:none;">
+      <div class="timer-wrap"><div class="timer-bar" id="timer-bar"></div></div>
+      <div class="score-display" id="score-display">0</div>
+      <div class="score-label">Score</div>
+      <button class="mash-btn" id="mash-btn">🔥</button>
+      <div class="game-instruction" id="game-instruction">Mash Space or tap the flame!</div>
+    </div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div class="screen" id="result-screen">
+    <div class="panel">
+      <div class="new-high" id="new-high">🔥 New High Score! 🔥</div>
+      <div class="result-rank-emoji" id="result-emoji">🐢</div>
+      <div class="result-rank" id="result-rank">Turtle</div>
+      <div class="result-score">You scored <b id="result-score-num">0</b> points</div>
+      <div class="coin-gain" id="coin-gain">+0 🪙 earned</div>
+      <div class="stat-row">
+        <div class="stat-box">
+          <div class="label">High Score</div>
+          <div class="value" id="high-score-val">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="label">Best Rank</div>
+          <div class="value" id="best-rank-val">&mdash;</div>
+        </div>
+        <div class="stat-box">
+          <div class="label">Coins</div>
+          <div class="value" id="result-coin-balance">0</div>
+        </div>
+      </div>
+      <div class="secondary-actions">
+        <button class="btn btn-secondary" id="home-btn">&#127968; Home</button>
+        <button class="btn btn-secondary" id="result-shop-btn">&#128722; Speed Shop</button>
+      </div>
+      <div class="result-actions" id="result-actions">
+        <button class="btn" id="again-btn">Play Again</button>
+        <div class="hint">Press <kbd>Space</kbd> to play again</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SPEED SHOP -->
+  <div class="screen" id="shop-screen">
+    <div class="panel">
+      <div class="shop-header">
+        <h2 class="shop-title">Speed Shop</h2>
+        <div class="coin-badge">🪙 <span id="shop-coin-balance">0</span></div>
+      </div>
+      <p class="shop-tagline">Spend coins earned from ranks to multiply every click.</p>
+      <div class="shop-list" id="shop-list"></div>
+      <button class="btn" id="shop-back-btn">Back</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const RANKS = [
+    { name: "Snail",         min: 0,  max: 5,   emoji: "🐌", coins: 3 },
+    { name: "Turtle",        min: 6,  max: 10,  emoji: "🐢", coins: 5 },
+    { name: "Dog",           min: 11, max: 15,  emoji: "🐕", coins: 8 },
+    { name: "Cheetah",       min: 16, max: 20,  emoji: "🐆", coins: 15 },
+    { name: "Velociraptor",  min: 21, max: 25,  emoji: "🦖", coins: 25 },
+    { name: "Lightning Bolt",min: 26, max: 54,  emoji: "⚡", coins: 30 },
+    { name: "Speed Legend",  min: 55, max: 99,  emoji: "🏆", coins: 50 },
+    { name: "Speed Demon",   min: 100, max: Infinity, emoji: "😈", coins: 100 },
+  ];
+
+  const SHOP_ITEMS = [
+    { tier: 2, label: "2x Clicks", desc: "Every press counts as 2", cost: 120 },
+    { tier: 3, label: "3x Clicks", desc: "Every press counts as 3", cost: 150 },
+    { tier: 4, label: "4x Clicks", desc: "Every press counts as 4", cost: 200 },
+    { tier: 5, label: "5x Clicks", desc: "Every press counts as 5", cost: 300 },
+    { tier: 6, label: "6x Clicks", desc: "Every press counts as 6", cost: 400 },
+    { tier: 7, label: "7x Clicks", desc: "Every press counts as 7", cost: 500 },
+  ];
+
+  function rankFor(score) {
+    for (const r of RANKS) {
+      if (score >= r.min && score <= r.max) return r;
+    }
+    return RANKS[0];
+  }
+
+  function rankIndex(name) {
+    return RANKS.findIndex(r => r.name === name);
+  }
+
+  const GAME_MS = 5000;
+  const COUNTDOWN_START = 3;
+
+  const startScreen = document.getElementById('start-screen');
+  const gameScreen = document.getElementById('game-screen');
+  const resultScreen = document.getElementById('result-screen');
+  const shopScreen = document.getElementById('shop-screen');
+  const countdownPanel = document.getElementById('countdown-panel');
+  const mashPanel = document.getElementById('mash-panel');
+  const countdownNum = document.getElementById('countdown-num');
+  const scoreDisplay = document.getElementById('score-display');
+  const timerBar = document.getElementById('timer-bar');
+  const mashBtn = document.getElementById('mash-btn');
+  const gameInstruction = document.getElementById('game-instruction');
+
+  let state = 'start'; // start | countdown | playing | result | shop
+  let score = 0;
+  let countdownVal = COUNTDOWN_START;
+  let countdownTimer = null;
+  let gameEndAt = 0;
+  let rafId = null;
+  let canRestart = false;
+  let restartTimer = null;
+  const RESTART_DELAY_MS = 3000;
+
+  let coins = parseInt(localStorage.getItem('demonClickerCoins') || '0', 10);
+  let multiplier = parseInt(localStorage.getItem('demonClickerMultiplier') || '1', 10);
+  let shopReturnScreen = startScreen;
+  let shopReturnState = 'start';
+
+  function showScreen(el) {
+    [startScreen, gameScreen, resultScreen, shopScreen].forEach(s => s.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  function refreshWalletUI() {
+    document.getElementById('coin-balance').textContent = coins;
+    const badge = document.getElementById('multiplier-badge');
+    if (multiplier > 1) {
+      badge.hidden = false;
+      document.getElementById('multiplier-value').textContent = multiplier;
+    } else {
+      badge.hidden = true;
+    }
+  }
+
+  function renderShop() {
+    document.getElementById('shop-coin-balance').textContent = coins;
+    const list = document.getElementById('shop-list');
+    list.innerHTML = '';
+    SHOP_ITEMS.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'shop-item';
+
+      const info = document.createElement('div');
+      info.className = 'shop-item-info';
+      info.innerHTML = `<div class="shop-item-name">${item.label}</div><div class="shop-item-desc">${item.desc}</div>`;
+
+      const btn = document.createElement('button');
+      const equipped = item.tier === multiplier;
+      const owned = item.tier <= multiplier;
+      if (equipped) {
+        btn.className = 'shop-buy-btn equipped';
+        btn.textContent = 'Equipped';
+        btn.disabled = true;
+      } else if (owned) {
+        btn.className = 'shop-buy-btn';
+        btn.textContent = 'Owned';
+        btn.disabled = true;
+      } else {
+        btn.className = 'shop-buy-btn';
+        btn.textContent = `${item.cost} 🪙`;
+        btn.disabled = coins < item.cost;
+        btn.addEventListener('click', () => buyMultiplier(item.tier, item.cost));
+      }
+
+      row.appendChild(info);
+      row.appendChild(btn);
+      list.appendChild(row);
+    });
+  }
+
+  function buyMultiplier(tier, cost) {
+    if (tier <= multiplier || coins < cost) return;
+    coins -= cost;
+    multiplier = tier;
+    localStorage.setItem('demonClickerCoins', String(coins));
+    localStorage.setItem('demonClickerMultiplier', String(multiplier));
+    renderShop();
+    refreshWalletUI();
+  }
+
+  function openShop(returnScreen, returnState) {
+    shopReturnScreen = returnScreen;
+    shopReturnState = returnState;
+    state = 'shop';
+    renderShop();
+    showScreen(shopScreen);
+  }
+
+  function closeShop() {
+    state = shopReturnState;
+    showScreen(shopReturnScreen);
+  }
+
+  function beginSequence() {
+    if (state !== 'start' && state !== 'result') return;
+    state = 'countdown';
+    score = 0;
+    countdownVal = COUNTDOWN_START;
+    countdownPanel.style.display = '';
+    mashPanel.style.display = 'none';
+    countdownNum.textContent = countdownVal;
+    showScreen(gameScreen);
+
+    countdownTimer = setInterval(() => {
+      countdownVal--;
+      if (countdownVal <= 0) {
+        clearInterval(countdownTimer);
+        countdownNum.textContent = "GO!";
+        setTimeout(startMashing, 350);
+      } else {
+        countdownNum.textContent = countdownVal;
+      }
+    }, 700);
+  }
+
+  function startMashing() {
+    state = 'playing';
+    score = 0;
+    scoreDisplay.textContent = '0';
+    timerBar.style.transform = 'scaleX(1)';
+    timerBar.style.background = 'linear-gradient(90deg, var(--gold), var(--ember))';
+    countdownPanel.style.display = 'none';
+    mashPanel.style.display = '';
+    gameInstruction.textContent = multiplier > 1
+      ? `Mash Space or tap the flame! (×${multiplier} per click)`
+      : 'Mash Space or tap the flame!';
+    gameEndAt = performance.now() + GAME_MS;
+    tick();
+  }
+
+  function tick() {
+    const now = performance.now();
+    const remaining = Math.max(0, gameEndAt - now);
+    const frac = remaining / GAME_MS;
+    timerBar.style.transform = `scaleX(${frac})`;
+    if (frac < 0.3) {
+      timerBar.style.background = 'linear-gradient(90deg, var(--blood), #ff2740)';
+    } else if (frac < 0.6) {
+      timerBar.style.background = 'linear-gradient(90deg, var(--ember-2), var(--ember))';
+    }
+    if (remaining <= 0) {
+      endGame();
+      return;
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function registerPress() {
+    if (state !== 'playing') return;
+    score += multiplier;
+    scoreDisplay.textContent = score;
+    scoreDisplay.classList.remove('pop');
+    void scoreDisplay.offsetWidth;
+    scoreDisplay.classList.add('pop');
+  }
+
+  function endGame() {
+    state = 'result';
+    cancelAnimationFrame(rafId);
+
+    const rank = rankFor(score);
+    const highScore = parseInt(localStorage.getItem('demonClickerHighScore') || '0', 10);
+    const bestRankName = localStorage.getItem('demonClickerBestRank') || '';
+
+    let isNewHigh = false;
+    if (score > highScore) {
+      localStorage.setItem('demonClickerHighScore', String(score));
+      isNewHigh = true;
+    }
+    const currentBestIdx = bestRankName ? rankIndex(bestRankName) : -1;
+    const newRankIdx = rankIndex(rank.name);
+    if (newRankIdx > currentBestIdx) {
+      localStorage.setItem('demonClickerBestRank', rank.name);
+    }
+
+    const finalHigh = Math.max(score, highScore);
+    const finalBestRankName = localStorage.getItem('demonClickerBestRank') || rank.name;
+    const finalBestRank = RANKS.find(r => r.name === finalBestRankName) || rank;
+
+    coins += rank.coins;
+    localStorage.setItem('demonClickerCoins', String(coins));
+    refreshWalletUI();
+
+    document.getElementById('new-high').classList.toggle('show', isNewHigh);
+    document.getElementById('result-emoji').textContent = rank.emoji;
+    document.getElementById('result-rank').textContent = rank.name;
+    document.getElementById('result-score-num').textContent = score;
+    document.getElementById('high-score-val').textContent = finalHigh;
+    document.getElementById('best-rank-val').textContent = finalBestRank.name;
+    document.getElementById('coin-gain').textContent = `+${rank.coins} 🪙 earned`;
+    document.getElementById('result-coin-balance').textContent = coins;
+
+    canRestart = false;
+    const resultActions = document.getElementById('result-actions');
+    resultActions.classList.remove('show');
+    clearTimeout(restartTimer);
+    restartTimer = setTimeout(() => {
+      canRestart = true;
+      resultActions.classList.add('show');
+    }, RESTART_DELAY_MS);
+
+    showScreen(resultScreen);
+  }
+
+  // ---------- Input handling ----------
+  document.addEventListener('keydown', (e) => {
+    if (e.code !== 'Space') return;
+    e.preventDefault();
+    if (e.repeat) return;
+    if (state === 'start') {
+      beginSequence();
+    } else if (state === 'result' && canRestart) {
+      beginSequence();
+    } else if (state === 'playing') {
+      registerPress();
+    }
+  });
+
+  document.getElementById('play-btn').addEventListener('click', beginSequence);
+  document.getElementById('again-btn').addEventListener('click', beginSequence);
+  mashBtn.addEventListener('click', registerPress);
+  mashBtn.addEventListener('touchstart', (e) => { e.preventDefault(); registerPress(); }, { passive: false });
+
+  document.getElementById('ranks-toggle').addEventListener('click', () => {
+    const wrap = document.getElementById('ranks-table-wrap');
+    const toggle = document.getElementById('ranks-toggle');
+    wrap.classList.toggle('show');
+    toggle.textContent = wrap.classList.contains('show') ? 'Hide ranks ↑' : 'View ranks ↓';
+  });
+
+  document.getElementById('shop-open-btn').addEventListener('click', () => openShop(startScreen, 'start'));
+  document.getElementById('result-shop-btn').addEventListener('click', () => openShop(resultScreen, 'result'));
+  document.getElementById('shop-back-btn').addEventListener('click', closeShop);
+
+  document.getElementById('home-btn').addEventListener('click', () => {
+    clearTimeout(restartTimer);
+    state = 'start';
+    showScreen(startScreen);
+  });
+
+  // Populate ranks table
+  const ranksBody = document.getElementById('ranks-body');
+  RANKS.forEach(r => {
+    const tr = document.createElement('tr');
+    const range = r.max === Infinity ? `${r.min}+` : `${r.min}–${r.max}`;
+    tr.innerHTML = `<td class="rname">${r.emoji} ${r.name}</td><td>${range}</td><td>${r.coins} 🪙</td>`;
+    ranksBody.appendChild(tr);
+  });
+
+  refreshWalletUI();
+
+  // Ember particles
+  const embersEl = document.getElementById('embers');
+  const EMBER_COUNT = 26;
+  for (let i = 0; i < EMBER_COUNT; i++) {
+    const e = document.createElement('div');
+    e.className = 'ember-particle';
+    const left = Math.random() * 100;
+    const dur = 5 + Math.random() * 6;
+    const delay = Math.random() * 10;
+    const size = 3 + Math.random() * 5;
+    const drift = (Math.random() * 80 - 40) + 'px';
+    e.style.left = left + 'vw';
+    e.style.width = size + 'px';
+    e.style.height = size + 'px';
+    e.style.animationDuration = dur + 's';
+    e.style.animationDelay = -delay + 's';
+    e.style.setProperty('--drift', drift);
+    embersEl.appendChild(e);
+  }
+</script>
+
+</body>
+</html>
+</content>

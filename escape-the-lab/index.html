@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>Escape the Lab</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧪</text></svg>" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <!-- ===================== LOADING SCREEN ===================== -->
+  <div id="loading-screen" class="loading-screen hidden">
+    <img src="images/loading.webp" alt="Escape the Lab" class="loading-image" />
+    <div class="loading-vignette"></div>
+    <div class="loading-overlay">
+      <div class="loading-bar"><div class="loading-bar-fill"></div></div>
+      <div class="loading-text">ENTERING THE LAB&hellip;</div>
+    </div>
+  </div>
+
+  <!-- ===================== HUD (in-run) ===================== -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="hud-pill" id="hud-checkpoint">CHECKPOINT 0 / 10</div>
+      <div class="hud-pill hud-objective">🚪 ESCAPE THE LAB!</div>
+      <div class="hud-pill" id="hud-coins">🪙 0</div>
+    </div>
+    <div class="hud-top hud-right">
+      <div class="hud-pill hud-timer" id="hud-timer">00:00.00</div>
+      <div class="hud-pill hud-best" id="hud-best">BEST --:--.--</div>
+    </div>
+    <div id="room-banner"></div>
+    <div id="death-flash"></div>
+  </div>
+
+  <!-- Toasts are used on every screen (start, shop, victory, in-run), so this
+       lives outside #hud and stays visible regardless of game state. -->
+  <div id="toast-layer"></div>
+
+  <!-- ===================== START SCREEN ===================== -->
+  <div id="start-screen" class="screen">
+    <div class="screen-inner">
+      <div class="glitch-title" data-text="ESCAPE THE LAB">ESCAPE THE LAB</div>
+      <p class="subtitle">10 chambers stand between you and the exit. Containment has failed. Move fast.</p>
+      <div class="agent-name-row">
+        <label for="player-name">AGENT NAME</label>
+        <input id="player-name" maxlength="14" placeholder="Enter your name" autocomplete="off" />
+      </div>
+      <div class="menu-col">
+        <button class="btn btn-primary" id="btn-play">▶ START ESCAPE</button>
+        <button class="btn" id="btn-shop">🛒 COSMETICS SHOP</button>
+        <button class="btn" id="btn-leaderboard">🏆 LEADERBOARD</button>
+        <button class="btn" id="btn-redeem">🎟️ REDEEM CODE</button>
+        <button class="btn" id="btn-howto">❔ CONTROLS</button>
+      </div>
+      <div class="start-stats">
+        <div>🪙 Coins: <span id="start-coins">0</span></div>
+        <div>⭐ Best Time: <span id="start-best">--:--.--</span></div>
+      </div>
+      <div class="footer-note">A futuristic laboratory escape &middot; built for speedrunners</div>
+    </div>
+  </div>
+
+  <!-- ===================== HOW TO PLAY ===================== -->
+  <div id="howto-screen" class="screen hidden">
+    <div class="screen-inner">
+      <h2>CONTROLS</h2>
+      <ul class="howto-list">
+        <li><b>A / D</b> or <b>&larr; / &rarr;</b> &mdash; Move</li>
+        <li><b>W / &uarr; / Space</b> &mdash; Jump</li>
+        <li><b>E / Q</b> &mdash; Fly up / down (if Flight is equipped)</li>
+        <li><b>S</b> &mdash; Do a silly dance</li>
+        <li><b>R</b> &mdash; Respawn at last checkpoint</li>
+        <li><b>Esc</b> &mdash; Pause</li>
+        <li>Tap the <b>📱 MOBILE CONTROLS</b> button (top of screen) to show on-screen buttons for move, jump, fly, dance &amp; pause &mdash; on by default on touch devices, but you can toggle it on or off anytime.</li>
+      </ul>
+      <p class="hint">Reach a glowing checkpoint beacon to save your progress. If you die, you'll respawn there instantly &mdash; no penalty but lost time!</p>
+      <button class="btn btn-primary" id="btn-howto-close">GOT IT</button>
+    </div>
+  </div>
+
+  <!-- ===================== REDEEM CODE ===================== -->
+  <div id="redeem-screen" class="screen hidden">
+    <div class="screen-inner">
+      <h2>🎟️ REDEEM CODE</h2>
+      <p class="hint">Got a code? Enter it below.</p>
+      <div class="agent-name-row">
+        <input id="redeem-input" maxlength="20" placeholder="Enter code" autocomplete="off" />
+      </div>
+      <div class="menu-col">
+        <button class="btn btn-primary" id="btn-redeem-submit">REDEEM</button>
+        <button class="btn" id="btn-redeem-close">CLOSE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== SHOP SCREEN ===================== -->
+  <div id="shop-screen" class="screen hidden">
+    <div class="screen-inner shop-inner">
+      <h2>🛒 COSMETICS SHOP</h2>
+      <p class="hint">Purely cosmetic &mdash; nothing here is required to escape.</p>
+      <div class="shop-coins">🪙 <span id="shop-coins">0</span></div>
+      <div id="shop-tabs" class="shop-tabs"></div>
+      <div id="shop-grid" class="shop-grid"></div>
+      <button class="btn btn-primary" id="btn-shop-close">CLOSE</button>
+    </div>
+  </div>
+
+  <!-- ===================== LEADERBOARD SCREEN ===================== -->
+  <div id="leaderboard-screen" class="screen hidden">
+    <div class="screen-inner">
+      <h2>🏆 FASTEST ESCAPES</h2>
+      <ol id="leaderboard-list" class="leaderboard-list"></ol>
+      <button class="btn btn-primary" id="btn-leaderboard-close">CLOSE</button>
+    </div>
+  </div>
+
+  <!-- ===================== PAUSE SCREEN ===================== -->
+  <div id="pause-screen" class="screen hidden">
+    <div class="screen-inner">
+      <h2>PAUSED</h2>
+      <div class="menu-col">
+        <button class="btn btn-primary" id="btn-resume">▶ RESUME</button>
+        <button class="btn" id="btn-restart">↺ RESTART RUN</button>
+        <button class="btn" id="btn-quit">🚪 QUIT TO MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== VICTORY SCREEN ===================== -->
+  <div id="victory-screen" class="screen hidden">
+    <div class="screen-inner">
+      <div class="glitch-title small" data-text="YOU ESCAPED!">YOU ESCAPED!</div>
+      <div class="victory-stats">
+        <div class="stat-box"><span class="stat-label">YOUR TIME</span><span class="stat-value" id="victory-time">00:00.00</span></div>
+        <div class="stat-box"><span class="stat-label">BEST TIME</span><span class="stat-value" id="victory-best">00:00.00</span></div>
+        <div class="stat-box"><span class="stat-label">COINS EARNED</span><span class="stat-value" id="victory-coins">+0</span></div>
+      </div>
+      <div id="victory-newrecord" class="newrecord hidden">🎉 NEW BEST TIME! 🎉</div>
+      <div id="victory-lb-added" class="lb-added hidden">🏆 Added to leaderboard!</div>
+      <div class="menu-col">
+        <button class="btn btn-primary" id="btn-play-again">↺ PLAY AGAIN</button>
+        <button class="btn" id="btn-victory-shop">🛒 SHOP</button>
+        <button class="btn" id="btn-victory-leaderboard">🏆 LEADERBOARD</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== TOUCH CONTROLS ===================== -->
+  <button id="mobile-toggle-btn" class="mobile-toggle-btn">📱 MOBILE CONTROLS</button>
+
+  <div id="touch-controls" class="hidden">
+    <div class="touch-btn" id="touch-left">◀</div>
+    <div class="touch-btn" id="touch-right">▶</div>
+    <div class="touch-btn touch-small" id="touch-dance">💃</div>
+    <div class="touch-btn touch-small" id="touch-fly-up">⤊</div>
+    <div class="touch-btn touch-small" id="touch-fly-down">⤋</div>
+    <div class="touch-btn touch-small" id="touch-pause">☰</div>
+    <div class="touch-btn touch-jump" id="touch-jump">⤒</div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

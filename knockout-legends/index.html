@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Knockout Legends</title>
+<meta name="description" content="Train your strength, defeat legendary bosses, and gear up in Knockout Legends.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- Permanent HUD -->
+  <header class="hud">
+    <div class="hud-title"><span class="glove-icon" id="cheatTrigger">🥊</span><span class="label">Knockout Legends</span></div>
+    <div class="hud-stats">
+      <div class="hud-pill coins" id="coinsPill">💰 <span id="coinsValue">0</span></div>
+      <div class="hud-pill strength" id="strengthPill">💪 <span id="strengthValue">0</span></div>
+    </div>
+  </header>
+
+  <!-- Tabs -->
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="train">🥊 Train</button>
+    <button class="tab-btn" data-tab="fight">👊 Fight</button>
+    <button class="tab-btn" data-tab="shop">🛒 Shop</button>
+    <button class="tab-btn super-tab" data-tab="superfight" id="superFightTab" style="display:none;">⭐ Super Fight</button>
+    <button class="tab-btn secret-tab" data-tab="secretfight" id="secretFightTab" style="display:none;">🔒 Secret Fight</button>
+    <button class="tab-btn super-tab tab-btn-compact" data-tab="specialshop" id="specialShopTab" style="display:none;">⭐🔒 Secret/Super Shop</button>
+  </nav>
+
+  <!-- TRAIN -->
+  <section class="view active" id="view-train">
+    <div class="arena">
+      <div class="ring-ropes"></div>
+      <div class="arena-floor" id="trainStage">
+        <div class="boxer" id="playerBoxer">
+          <div class="boxer-head" id="playerHead"></div>
+          <div class="boxer-body" id="playerBody"></div>
+          <div class="boxer-shorts" id="playerShorts"></div>
+          <div class="boxer-arm boxer-arm-left" id="playerArmL"><div class="boxer-glove" id="playerGloveL"></div></div>
+          <div class="boxer-arm boxer-arm-right" id="playerArmR"><div class="boxer-glove" id="playerGloveR"></div></div>
+          <div class="boxer-legs"></div>
+        </div>
+        <div class="bag-rig">
+          <div class="bag-chain"></div>
+          <div class="punching-bag" id="punchingBag"></div>
+        </div>
+      </div>
+
+      <div class="train-controls">
+        <button class="big-btn" id="punchToggleBtn">Start Punching</button>
+        <div class="rate-badge">Strength per hit<b id="rateValue">+25</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FIGHT -->
+  <section class="view" id="view-fight">
+    <h2 class="section-title">Choose Your Opponent</h2>
+    <div class="card-grid" id="bossGrid"></div>
+  </section>
+
+  <!-- SHOP -->
+  <section class="view" id="view-shop">
+    <div class="subtabs">
+      <button class="subtab-btn active" data-subtab="bags">Bags</button>
+      <button class="subtab-btn" data-subtab="skins">Skins</button>
+      <button class="subtab-btn" data-subtab="gloves">Gloves</button>
+      <button class="subtab-btn" data-subtab="shorts">Shorts</button>
+    </div>
+    <div id="shopBags">
+      <div class="card-grid" id="bagGrid"></div>
+      <h2 class="section-title">Strength Multipliers</h2>
+      <div class="card-grid" id="multiplierGrid"></div>
+    </div>
+    <div id="shopSkins" style="display:none;"><div class="card-grid" id="skinGrid"></div></div>
+    <div id="shopGloves" style="display:none;"><div class="card-grid" id="gloveGrid"></div></div>
+    <div id="shopShorts" style="display:none;"><div class="card-grid" id="shortsGrid"></div></div>
+  </section>
+
+  <!-- SUPER FIGHT -->
+  <section class="view" id="view-superfight">
+    <h2 class="section-title super-section-title">⭐ Super Bosses</h2>
+    <div class="card-grid" id="superBossGrid"></div>
+  </section>
+
+  <!-- SECRET FIGHT -->
+  <section class="view" id="view-secretfight">
+    <h2 class="section-title secret-section-title">🔒 Secret Bosses</h2>
+    <div class="card-grid" id="secretBossGrid"></div>
+  </section>
+
+  <!-- SECRET / SUPER SHOP -->
+  <section class="view" id="view-specialshop">
+    <h2 class="section-title super-section-title">⭐🔒 Secret/Super Shop</h2>
+    <div class="subtabs">
+      <button class="subtab-btn active" data-special-subtab="bags">Bags</button>
+      <button class="subtab-btn" data-special-subtab="skins">Skins</button>
+      <button class="subtab-btn" data-special-subtab="gloves">Gloves</button>
+    </div>
+    <div id="specialShopBags"><div class="card-grid" id="specialBagGrid"></div></div>
+    <div id="specialShopSkins" style="display:none;"><div class="card-grid" id="specialSkinGrid"></div></div>
+    <div id="specialShopGloves" style="display:none;"><div class="card-grid" id="specialGloveGrid"></div></div>
+  </section>
+
+</div>
+
+<!-- Fight overlay -->
+<div class="fight-overlay" id="fightOverlay">
+  <div class="fight-panel">
+    <div class="fight-title" id="fightTitle">Fight!</div>
+    <div class="fight-stage">
+      <div class="combatant">
+        <div class="boxer" id="fightPlayerBoxer" style="transform: scale(0.85);">
+          <div class="boxer-head" id="fightPlayerHead"></div>
+          <div class="boxer-body" id="fightPlayerBody"></div>
+          <div class="boxer-shorts" id="fightPlayerShorts"></div>
+          <div class="boxer-arm boxer-arm-left" id="fightPlayerArmL"><div class="boxer-glove" id="fightPlayerGloveL"></div></div>
+          <div class="boxer-arm boxer-arm-right" id="fightPlayerArmR"><div class="boxer-glove" id="fightPlayerGloveR"></div></div>
+          <div class="boxer-legs"></div>
+        </div>
+        <div class="hp-bar-wrap"><div class="hp-bar player" id="playerHpBar" style="width:100%"></div></div>
+        <div class="hp-label">You</div>
+      </div>
+      <div class="vs-mark">VS</div>
+      <div class="combatant">
+        <div class="boss-fight-portrait" id="fightBossPortrait"></div>
+        <div class="hp-bar-wrap"><div class="hp-bar boss" id="bossHpBar" style="width:100%"></div></div>
+        <div class="hp-label" id="fightBossName">Boss</div>
+      </div>
+    </div>
+    <div class="fight-log" id="fightLog">The bell rings...</div>
+    <div class="fight-result" id="fightResult" style="display:none;">
+      <h3 id="fightResultTitle"></h3>
+      <p id="fightResultDesc"></p>
+      <div style="text-align:center;"><button class="fight-close-btn" id="fightCloseBtn">Continue</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Cheat code overlay -->
+<div class="code-overlay" id="codeOverlay">
+  <div class="code-panel">
+    <div class="code-title">🔒 Enter Code</div>
+    <div class="code-sub">Got a secret code? Type it in.</div>
+    <input type="text" class="code-input" id="codeInput" placeholder="CODE" autocomplete="off" autocapitalize="characters" maxlength="20">
+    <div class="code-feedback" id="codeFeedback"></div>
+    <div class="code-actions">
+      <button class="code-btn submit" id="codeSubmitBtn">Redeem</button>
+      <button class="code-btn cancel" id="codeCancelBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script src="js/data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>DODGE OR DIE</title>
+<meta name="description" content="One hit. One death. How long can you survive? A 3D cartoon dodgeball survival game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game" aria-label="Game view"></canvas>
+
+<div id="ui">
+
+  <!-- ===================== MAIN MENU ===================== -->
+  <section class="screen" id="screen-menu" data-screen="menu">
+    <div class="menu-col">
+      <h1 class="logo"><span class="l1">DODGE</span><span class="l2">OR</span><span class="l3">DIE</span></h1>
+      <p class="tagline">One hit. One death. How long can you survive?</p>
+      <nav class="menu-buttons">
+        <button class="btn btn-big btn-green" data-action="play"><span class="ico">▶</span>PLAY</button>
+        <button class="btn btn-big btn-yellow" data-action="shop"><span class="ico">🛒</span>SHOP</button>
+        <button class="btn btn-big btn-blue" data-action="settings"><span class="ico">⚙</span>SETTINGS</button>
+        <button class="btn btn-big btn-purple" data-action="bests"><span class="ico">🏆</span>BEST SCORES</button>
+      </nav>
+      <p class="controls-hint"><kbd>A</kbd> <kbd>D</kbd> move &nbsp;·&nbsp; <kbd>W</kbd> jump &nbsp;·&nbsp; <kbd>ESC</kbd> pause</p>
+    </div>
+    <div class="points-pill" title="Your point balance"><span class="coin">★</span><span class="js-points">0</span></div>
+    <div class="equipped-tag">Equipped: <b class="js-equipped-name">Default</b></div>
+  </section>
+
+  <!-- ===================== DIFFICULTY ===================== -->
+  <section class="screen" id="screen-difficulty" data-screen="difficulty">
+    <header class="screen-head">
+      <button class="btn btn-small btn-dark" data-action="back">← Back</button>
+      <h2>Choose Difficulty</h2>
+      <div class="points-pill small"><span class="coin">★</span><span class="js-points">0</span></div>
+    </header>
+    <div class="diff-grid" id="diff-grid"></div>
+    <div class="diff-footer">
+      <div class="avatar-chip">
+        <img class="js-equipped-thumb" alt="">
+        <div><small>Running as</small><b class="js-equipped-name">Default</b></div>
+        <button class="btn btn-small btn-yellow" data-action="locker-from-diff">Change Avatar</button>
+      </div>
+      <p class="muted">Score = survival time (ms) × multiplier. One hit ends the run.</p>
+    </div>
+  </section>
+
+  <!-- ===================== SHOP ===================== -->
+  <section class="screen" id="screen-shop" data-screen="shop">
+    <header class="screen-head">
+      <button class="btn btn-small btn-dark" data-action="back">← Back</button>
+      <h2>Avatar Shop</h2>
+      <div class="points-pill small"><span class="coin">★</span><span class="js-points">0</span></div>
+    </header>
+    <div class="tabs">
+      <button class="tab active" data-action="noop">Shop</button>
+      <button class="tab" data-action="locker">My Avatars</button>
+      <button class="tab tab-code" data-action="redeem">🎁 Redeem Code</button>
+    </div>
+    <div class="shop-layout">
+      <div class="card-grid" id="shop-grid"></div>
+      <aside class="preview-panel">
+        <div class="preview-slot" id="shop-preview"></div>
+        <div class="preview-info">
+          <div class="pi-top"><span class="tier js-tier">Starter</span><span class="status js-status">OWNED</span></div>
+          <h3 class="js-name">Default</h3>
+          <p class="js-desc muted">—</p>
+          <div class="pi-price js-price"></div>
+          <button class="btn btn-wide btn-green" id="shop-action">BUY</button>
+          <p class="hint muted">Drag to rotate · Cosmetic only, except God's double jump</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ===================== LOCKER / INVENTORY ===================== -->
+  <section class="screen" id="screen-locker" data-screen="locker">
+    <header class="screen-head">
+      <button class="btn btn-small btn-dark" data-action="back">← Back</button>
+      <h2>My Avatars</h2>
+      <div class="points-pill small"><span class="coin">★</span><span class="js-points">0</span></div>
+    </header>
+    <div class="tabs">
+      <button class="tab" data-action="shop-from-locker">Shop</button>
+      <button class="tab active" data-action="noop">My Avatars</button>
+    </div>
+    <div class="shop-layout">
+      <div class="card-grid" id="locker-grid"></div>
+      <aside class="preview-panel">
+        <div class="preview-slot" id="locker-preview"></div>
+        <div class="preview-info">
+          <div class="pi-top"><span class="tier js-tier">Starter</span><span class="status js-status">OWNED</span></div>
+          <h3 class="js-name">Default</h3>
+          <p class="js-desc muted">—</p>
+          <button class="btn btn-wide btn-green" id="locker-action">EQUIP</button>
+          <p class="hint muted">You can change avatars between runs.</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ===================== SETTINGS ===================== -->
+  <section class="screen" id="screen-settings" data-screen="settings">
+    <header class="screen-head">
+      <button class="btn btn-small btn-dark" data-action="back">← Back</button>
+      <h2>Settings</h2>
+      <span></span>
+    </header>
+    <div class="panel settings-panel">
+      <h3>Graphics</h3>
+      <div class="segmented" id="gfx-options"></div>
+      <p class="muted small-text" id="gfx-desc"></p>
+      <h3>Audio</h3>
+      <div class="audio-row">
+        <label for="volume">Master Volume</label>
+        <input type="range" id="volume" min="0" max="100" step="1">
+        <span id="volume-val">80%</span>
+      </div>
+      <button class="btn btn-small btn-dark" id="mute-btn">🔊 Mute</button>
+      <h3 class="codes-head">Codes</h3>
+      <button class="btn btn-small btn-purple" data-action="redeem">🎁 Redeem Code</button>
+      <p class="muted small-text save-note" id="save-note">Settings and progress save automatically.</p>
+    </div>
+  </section>
+
+  <!-- ===================== BEST SCORES ===================== -->
+  <section class="screen" id="screen-bests" data-screen="bests">
+    <header class="screen-head">
+      <button class="btn btn-small btn-dark" data-action="back">← Back</button>
+      <h2>Best Scores</h2>
+      <div class="points-pill small"><span class="coin">★</span><span class="js-points">0</span></div>
+    </header>
+    <div class="panel bests-panel">
+      <div class="bests-list" id="bests-list"></div>
+      <p class="muted small-text" id="bests-stats"></p>
+    </div>
+  </section>
+
+  <!-- ===================== HUD ===================== -->
+  <div id="hud" class="hidden">
+    <div class="hud-box hud-time"><small>TIME</small><b id="hud-time">0.000s</b></div>
+    <div class="hud-box hud-score"><small>POINTS</small><b id="hud-points">0</b></div>
+    <div class="hud-right">
+      <div class="hud-box hud-diff"><small>DIFFICULTY</small><b id="hud-diff">Easy</b><span class="mult" id="hud-mult">×1</span></div>
+      <button class="hud-pause" id="hud-pause" aria-label="Pause">❚❚</button>
+    </div>
+  </div>
+  <div id="countdown" class="hidden"><span id="countdown-text">3</span></div>
+
+  <!-- touch controls (shown on touch devices) -->
+  <div id="touch-controls" class="hidden">
+    <div class="tc-left">
+      <button class="tc-btn" data-touch="left" aria-label="Move left">◀</button>
+      <button class="tc-btn" data-touch="right" aria-label="Move right">▶</button>
+    </div>
+    <button class="tc-btn tc-jump" data-touch="jump" aria-label="Jump">⤒</button>
+  </div>
+
+  <!-- ===================== PAUSE ===================== -->
+  <section class="screen modal" id="screen-pause" data-screen="pause">
+    <div class="panel modal-panel">
+      <h2 class="modal-title">PAUSED</h2>
+      <p class="muted" id="pause-info">Everything is frozen.</p>
+      <button class="btn btn-wide btn-green" data-action="resume">▶ RESUME</button>
+      <button class="btn btn-wide btn-yellow" data-action="restart">↻ RESTART</button>
+      <button class="btn btn-wide btn-dark" data-action="pause-menu">⌂ MAIN MENU</button>
+      <p class="muted small-text">Leaving keeps the points you've earned this run, but only a finished run can set a personal best.</p>
+    </div>
+  </section>
+
+  <!-- ===================== RESULTS ===================== -->
+  <section class="screen modal" id="screen-results" data-screen="results">
+    <div class="panel modal-panel results-panel">
+      <h2 class="modal-title death">OOF!</h2>
+      <div class="new-best hidden" id="res-newbest">★ NEW PERSONAL BEST! ★</div>
+      <div class="res-grid">
+        <div class="res-item big"><small>Survived</small><b id="res-time">0.000s</b></div>
+        <div class="res-item big"><small>Points Earned</small><b id="res-points">+0</b></div>
+        <div class="res-item"><small>Difficulty</small><b id="res-diff">Easy ×1</b></div>
+        <div class="res-item"><small>Personal Best</small><b id="res-best">0.000s</b></div>
+      </div>
+      <p class="muted" id="res-balance">Balance: 0</p>
+      <div class="res-buttons">
+        <button class="btn btn-wide btn-green" data-action="again">↻ PLAY AGAIN</button>
+        <button class="btn btn-wide btn-dark" data-action="results-menu">⌂ MAIN MENU</button>
+      </div>
+      <p class="muted small-text">Press <kbd>Enter</kbd> to play again</p>
+    </div>
+  </section>
+
+  <!-- ===================== REDEEM CODE ===================== -->
+  <div id="redeem-modal" class="redeem-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="redeem-title">
+    <div class="panel modal-panel">
+      <h2 class="modal-title" id="redeem-title">🎁 Redeem Code</h2>
+      <p class="muted">Enter a code to claim free points.</p>
+      <input id="redeem-input" type="text" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ENTER CODE" aria-label="Code">
+      <p id="redeem-msg" class="redeem-msg" aria-live="polite"></p>
+      <button class="btn btn-wide btn-green" id="redeem-submit">REDEEM</button>
+      <button class="btn btn-wide btn-dark" id="redeem-close">CLOSE</button>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden"></div>
+  <div id="flash" class="hidden"></div>
+</div>
+
+<noscript><div class="noscript">DODGE OR DIE needs JavaScript and WebGL to run.</div></noscript>
+
+<script src="vendor/three.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/textures.js"></script>
+<script src="js/avatars.js"></script>
+<script src="js/arena.js"></script>
+<script src="js/balls.js"></script>
+<script src="js/player.js"></script>
+<script src="js/spawner.js"></script>
+<script src="js/game.js"></script>
+<script src="js/preview.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

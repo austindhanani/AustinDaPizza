@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#12142b">
+<meta name="description" content="Build A Game Store - a 3D idle tycoon. Buy GameVerse consoles, display them and grow your gaming retail empire.">
+<title>Build A Game Store</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<div id="loading" class="loading">
+  <div class="logo"><span class="l1">BUILD A</span><span class="l2">GAME STORE</span></div>
+  <div class="spinner"></div>
+  <p>Stocking the shelves…</p>
+</div>
+
+<!-- HOMEPAGE -->
+<section id="home" class="home hidden">
+  <div class="home-inner">
+    <div class="logo"><span class="l1">BUILD A</span><span class="l2">GAME STORE</span></div>
+    <div class="home-store" id="homeStoreName"></div>
+    <div class="home-stats">
+      <div class="hstat"><label>Balance</label><b id="homeMoney" class="c-money"></b></div>
+      <div class="hstat"><label>Income</label><b id="homeRate" class="c-rate"></b></div>
+      <div class="hstat"><label>Store Level</label><b id="homeLevel" class="c-level"></b></div>
+    </div>
+    <nav class="home-nav">
+      <button class="big-btn primary" data-act="store"><i data-icon="store"></i><span>My Store</span></button>
+      <button class="big-btn" data-act="shop"><i data-icon="cart"></i><span>Shop</span></button>
+      <button class="big-btn" data-act="settings"><i data-icon="gear"></i><span>Settings</span></button>
+    </nav>
+    <p class="home-foot">Products earn money every second while the game is open. No offline earnings.</p>
+  </div>
+</section>
+
+<!-- STORE HUD -->
+<section id="hud" class="hud hidden">
+  <header class="topbar">
+    <button class="icon-btn" data-act="home" title="Home"><i data-icon="home"></i></button>
+    <div class="stats">
+      <div class="chip c-money"><i data-icon="coin"></i><span id="hudMoney"></span></div>
+      <div class="chip c-rate"><i data-icon="trend"></i><span id="hudRate"></span></div>
+      <div class="chip c-level"><i data-icon="star"></i><span id="hudLevel"></span></div>
+    </div>
+    <button class="icon-btn" data-act="settings" title="Settings"><i data-icon="gear"></i></button>
+  </header>
+
+  <div class="side-tools">
+    <button class="icon-btn" data-act="exterior" id="btnExterior" title="Toggle exterior view"><i data-icon="eye"></i></button>
+    <button class="icon-btn" data-act="recenter" title="Recenter camera"><i data-icon="target"></i></button>
+  </div>
+
+  <div class="open-tools">
+    <button class="pill-btn" data-act="customers" id="btnCustomers"><i data-icon="people"></i><span>Simulate Open Hours</span></button>
+  </div>
+
+  <div id="modeBar" class="mode-bar hidden"></div>
+
+  <nav class="toolbar">
+    <button data-panel="inventory"><i data-icon="box"></i><span>Inventory</span><em class="badge hidden" id="invBadge"></em></button>
+    <button data-act="shop"><i data-icon="cart"></i><span>Shop</span></button>
+    <button data-panel="expand"><i data-icon="expand"></i><span>Expand</span><em class="badge dot hidden" id="expandBadge"></em></button>
+    <button data-panel="customize"><i data-icon="brush"></i><span>Customize</span></button>
+    <button data-panel="earnings"><i data-icon="trend"></i><span>Earnings</span></button>
+  </nav>
+</section>
+
+<aside id="panel" class="panel hidden">
+  <header>
+    <h2 id="panelTitle"></h2>
+    <button class="icon-btn small" data-close="panel" title="Close"><i data-icon="x"></i></button>
+  </header>
+  <div class="panel-body" id="panelBody"></div>
+</aside>
+
+<!-- SHOP -->
+<div id="shop" class="modal hidden">
+  <div class="modal-card wide">
+    <header class="modal-head">
+      <h2><i data-icon="cart"></i> Shop</h2>
+      <div class="chip c-money"><i data-icon="coin"></i><span id="shopMoney"></span></div>
+      <button class="icon-btn small" data-close="shop" title="Close"><i data-icon="x"></i></button>
+    </header>
+    <div class="tabs" id="shopTabs">
+      <button data-tab="console" class="active">Consoles</button>
+      <button data-tab="accessory">Accessories</button>
+      <button data-tab="tablet">iPads</button>
+      <button data-tab="phone">Phones</button>
+      <button data-tab="d">Decorations</button>
+      <button data-tab="b">Cash Boosts</button>
+    </div>
+    <form class="code-row" id="codeForm" autocomplete="off">
+      <label for="codeInput">Have a code?</label>
+      <input id="codeInput" maxlength="24" placeholder="Enter code" spellcheck="false" autocapitalize="characters">
+      <button class="btn gold sm" type="submit">Redeem</button>
+    </form>
+    <p class="shop-note" id="shopNote"></p>
+    <div class="shop-grid" id="shopGrid"></div>
+  </div>
+</div>
+
+<!-- PAINTING PICKER -->
+<div id="paintings" class="modal hidden">
+  <div class="modal-card wide">
+    <header class="modal-head">
+      <h2><i data-icon="brush"></i> Choose a painting</h2>
+      <div class="chip c-money"><i data-icon="coin"></i><span id="paintMoney"></span></div>
+      <button class="icon-btn small" data-close="paintings" title="Close"><i data-icon="x"></i></button>
+    </header>
+    <p class="shop-note" id="paintNote"></p>
+    <div class="paint-grid" id="paintGrid"></div>
+  </div>
+</div>
+
+<!-- SIGN EDITOR -->
+<div id="signEditor" class="modal hidden">
+  <form class="modal-card small" id="signForm" autocomplete="off">
+    <h3>Edit sign</h3>
+    <div class="sign-preview"><canvas id="signPreview" width="512" height="256"></canvas></div>
+    <label class="field-label" for="signText">Sign text</label>
+    <input id="signText" class="text-input" maxlength="70" placeholder="Type anything (up to 70 characters)">
+    <label class="field-label">Colour</label>
+    <div class="colors" id="signColorsPick"></div>
+    <div class="row-end" style="margin-top:16px">
+      <button class="btn" type="button" data-close="signEditor">Cancel</button>
+      <button class="btn primary" type="submit">Save sign</button>
+    </div>
+  </form>
+</div>
+
+<!-- SETTINGS -->
+<div id="settings" class="modal hidden">
+  <div class="modal-card">
+    <header class="modal-head">
+      <h2><i data-icon="gear"></i> Settings</h2>
+      <button class="icon-btn small" data-close="settings" title="Close"><i data-icon="x"></i></button>
+    </header>
+    <div class="settings-body">
+      <div class="set-row">
+        <label>Graphics quality</label>
+        <div class="seg" id="setQuality">
+          <button data-v="low">Low</button><button data-v="medium">Medium</button><button data-v="high">High</button>
+        </div>
+      </div>
+      <div class="set-row"><label for="setMusic">Music volume <output id="outMusic"></output></label><input type="range" id="setMusic" min="0" max="1" step="0.05"></div>
+      <div class="set-row"><label for="setSfx">Sound effects volume <output id="outSfx"></output></label><input type="range" id="setSfx" min="0" max="1" step="0.05"></div>
+      <div class="set-row"><label for="setSens">Camera sensitivity <output id="outSens"></output></label><input type="range" id="setSens" min="0.3" max="2.5" step="0.1"></div>
+      <h3>Controls</h3>
+      <label class="toggle"><input type="checkbox" id="setInvert"><span></span>Invert zoom direction</label>
+      <label class="toggle"><input type="checkbox" id="setSwap"><span></span>Swap rotate / pan (drag pans, right-drag rotates)</label>
+      <details class="help">
+        <summary>Controls guide</summary>
+        <div class="help-grid">
+          <div><h4>Mouse &amp; keyboard</h4>
+            <ul>
+              <li><b>Left-drag</b> rotate camera · <b>Right-drag</b> pan</li>
+              <li><b>Wheel</b> zoom · <b>WASD / arrows</b> pan</li>
+              <li><b>Q / E</b> rotate · <b>+ / −</b> zoom</li>
+              <li><b>Click</b> select or place · <b>R</b> rotate item</li>
+              <li><b>M</b> move · <b>Del</b> store item · <b>Esc</b> cancel</li>
+              <li><b>I</b> inventory · <b>B</b> shop · <b>V</b> outside view</li>
+            </ul></div>
+          <div><h4>Touch</h4>
+            <ul>
+              <li><b>One-finger drag</b> rotate camera</li>
+              <li><b>Two fingers</b> pinch to zoom, drag to pan, twist to rotate</li>
+              <li><b>Tap</b> select or place a product</li>
+              <li><b>Long-press</b> a product to pick it up and move it</li>
+            </ul></div>
+        </div>
+      </details>
+      <div class="set-actions">
+        <button class="btn" id="btnSaveNow"><i data-icon="save"></i> Save now</button>
+        <button class="btn danger" id="btnReset"><i data-icon="trash"></i> Reset progress</button>
+      </div>
+      <p class="muted small" id="saveInfo">Progress saves automatically.</p>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM -->
+<div id="confirm" class="modal hidden">
+  <div class="modal-card small">
+    <h3 id="confirmTitle"></h3>
+    <p id="confirmText"></p>
+    <div class="row-end">
+      <button class="btn" id="confirmNo">Cancel</button>
+      <button class="btn danger" id="confirmYes">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div id="toasts" aria-live="polite"></div>
+
+<script src="lib/three.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/state.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/models.js"></script>
+<script src="js/paintings.js"></script>
+<script src="js/world.js"></script>
+<script src="js/customers.js"></script>
+<script src="js/camera.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

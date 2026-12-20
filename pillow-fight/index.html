@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b0820">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Pillow Fighters</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="menu-bg"></canvas>
+
+<!-- ============ MENU SCREENS ============ -->
+<div id="screens">
+  <section id="screen-menu" class="screen active">
+    <div class="topbar"><div></div><div class="coin-pill"><i class="coin-ico"></i><span class="coin-val">0</span></div></div>
+    <div class="menu-center">
+      <h1 class="logo"><span class="logo-a">PILLOW</span><span class="logo-b">FIGHTERS</span></h1>
+      <p class="tagline">14 bosses. 15 legendary pillows. One champion.</p>
+      <div class="menu-buttons">
+        <button class="btn btn-primary btn-xl" data-nav="play">▶ PLAY</button>
+        <div class="menu-grid">
+          <button class="btn" data-nav="bosslist">Boss List</button>
+          <button class="btn" data-nav="pillows">Pillows</button>
+          <button class="btn" data-nav="shop">Shop</button>
+          <button class="btn" data-nav="codes">Codes</button>
+          <button class="btn" data-nav="stats">Stats</button>
+          <button class="btn" data-nav="settings">Settings</button>
+        </div>
+        <button class="btn btn-realm hidden" id="btn-realm" data-nav="realm"><span class="glitch-text" data-text="? ? ?">? ? ?</span></button>
+      </div>
+      <div class="menu-progress" id="menu-progress"></div>
+    </div>
+  </section>
+
+  <section id="screen-play" class="screen">
+    <div class="topbar"><button class="btn btn-back" data-nav="menu">← Menu</button><h2>Choose Your Opponent</h2><div class="coin-pill"><i class="coin-ico"></i><span class="coin-val">0</span></div></div>
+    <div class="screen-body"><div class="boss-grid" id="boss-grid"></div></div>
+  </section>
+
+  <section id="screen-realm" class="screen realm-screen">
+    <div class="topbar"><button class="btn btn-back" data-nav="menu">← Menu</button><h2 class="glitch-text" data-text="The Unknown Realm">The Unknown Realm</h2><div class="coin-pill"><i class="coin-ico"></i><span class="coin-val">0</span></div></div>
+    <div class="screen-body">
+      <p class="realm-intro">Beyond the Shadow Champion lies a place that should not exist. Five rulers. Five forbidden pillows.</p>
+      <div class="boss-grid" id="realm-grid"></div>
+    </div>
+  </section>
+
+  <section id="screen-bosslist" class="screen">
+    <div class="topbar"><button class="btn btn-back" data-nav="menu">← Menu</button><h2>Boss List</h2><div class="coin-pill"><i class="coin-ico"></i><span class="coin-val">0</span></div></div>
+    <div class="screen-body"><div class="boss-list" id="boss-list"></div></div>
+  </section>
+
+  <section id="screen-pillows" class="screen">
+    <div class="topbar"><button class="btn btn-back" data-nav="menu">← Menu</button><h2>Pillows</h2><div class="coin-pill"><i class="coin-ico"></i><span class="coin-val">0</span></div></div>
+    <div class="screen-body">
+      <div class="equip-bar" id="equip-bar"></div>
+      <div class="pillow-grid" id="pillow-grid"></div>
+    </div>
+  </section>
+
+  <section id="screen-shop" class="screen">
+    <div class="topbar"><button class="btn btn-back" data-nav="menu">← Menu</button><h2>Shop · Special Abilities</h2><div class="coin-pill"><i class="coin-ico"></i><span class="coin-val">0</span></div></div>
+    <div class="screen-body">
+      <p class="shop-note">Damage boosts and Triple Equips are bought once. Health upgrades repeat up to 1,000 HP. Pillows are won from bosses and equipped in the Pillows menu.</p>
+      <div id="shop-content"></div>
+    </div>
+  </section>
+
+  <section id="screen-codes" class="screen">
+    <div class="topbar"><button class="btn btn-back" data-nav="menu">← Menu</button><h2>Codes</h2><div class="coin-pill"><i class="coin-ico"></i><span class="coin-val">0</span></div></div>
+    <div class="screen-body narrow">
+      <div class="panel codes-panel">
+        <h3>Redeem a Code</h3>
+        <p class="muted">Enter a promo code to claim free coins. Each code works once per player.</p>
+        <form id="code-form" class="code-row" autocomplete="off">
+          <input id="code-input" type="text" placeholder="ENTER CODE" maxlength="24" autocapitalize="characters" spellcheck="false">
+          <button class="btn btn-primary" type="submit">Redeem</button>
+        </form>
+        <div id="code-msg" class="code-msg"></div>
+        <div id="code-count" class="muted small"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-stats" class="screen">
+    <div class="topbar"><button class="btn btn-back" data-nav="menu">← Menu</button><h2>Stats</h2><div class="coin-pill"><i class="coin-ico"></i><span class="coin-val">0</span></div></div>
+    <div class="screen-body narrow"><div id="stats-body"></div></div>
+  </section>
+
+  <section id="screen-settings" class="screen">
+    <div class="topbar"><button class="btn btn-back" data-nav="menu">← Menu</button><h2>Settings</h2><div class="coin-pill"><i class="coin-ico"></i><span class="coin-val">0</span></div></div>
+    <div class="screen-body narrow" id="settings-body"></div>
+  </section>
+</div>
+
+<!-- ============ GAME ============ -->
+<div id="game-wrap" class="hidden">
+  <canvas id="game"></canvas>
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="hud-player">
+        <div class="hud-label">YOU</div>
+        <div class="bar"><div class="bar-ghost" id="hud-p-ghost"></div><div class="bar-fill player" id="hud-p-fill"></div></div>
+        <div class="hud-text" id="hud-p-text"></div>
+      </div>
+      <div class="hud-boss">
+        <div class="hud-label" id="hud-b-name"></div>
+        <div class="bar boss"><div class="bar-ghost" id="hud-b-ghost"></div><div class="bar-fill bossfill" id="hud-b-fill"></div></div>
+        <div class="hud-text" id="hud-b-text"></div>
+      </div>
+      <div class="hud-right">
+        <div class="coin-pill small"><i class="coin-ico"></i><span id="hud-coins">0</span></div>
+        <button class="btn btn-icon" id="hud-pause" aria-label="Pause">II</button>
+      </div>
+    </div>
+    <div class="hud-slots" id="hud-slots"></div>
+    <div class="hud-hint" id="hud-hint"></div>
+  </div>
+  <div id="intro-banner" class="intro-banner"></div>
+  <div id="touch" class="hidden">
+    <div class="t-left">
+      <button class="tbtn" id="tb-left" aria-label="Move left">◀</button>
+      <button class="tbtn" id="tb-right" aria-label="Move right">▶</button>
+    </div>
+    <div class="t-right">
+      <div id="touch-switch"></div>
+      <button class="tbtn tb-ability ready" id="tb-ability" aria-label="Special ability"><span>★</span></button>
+      <button class="tbtn tb-swing" id="tb-swing" aria-label="Swing">SWING</button>
+      <button class="tbtn tb-jump" id="tb-jump" aria-label="Jump">JUMP</button>
+    </div>
+  </div>
+  <div id="rotate-hint">↻ Rotate your device to landscape for the best view</div>
+
+  <div id="pause-menu" class="overlay hidden">
+    <div class="overlay-card">
+      <h2>PAUSED</h2>
+      <button class="btn btn-primary" id="btn-resume">Resume</button>
+      <button class="btn" id="btn-pause-settings">Settings</button>
+      <button class="btn" id="btn-quit">Quit to Main Menu</button>
+      <p class="muted small">Damage you've dealt is saved as a checkpoint if you quit.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ RESULT OVERLAYS ============ -->
+<div id="result" class="overlay hidden"><div class="overlay-card result-card" id="result-card"></div></div>
+
+<div id="modal" class="overlay hidden"><div class="overlay-card" id="modal-card"></div></div>
+<div id="toast"></div>
+
+<script src="js/config.js"></script>
+<script src="js/save.js"></script>
+<script src="js/progress.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/input.js"></script>
+<script src="js/art.js"></script>
+<script src="js/bossart.js"></script>
+<script src="js/entities.js"></script>
+<script src="js/player.js"></script>
+<script src="js/bosses.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>

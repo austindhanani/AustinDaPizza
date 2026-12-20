@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AustinDaPizza Homepage</title>
+<meta name="description" content="AustinDaPizza — Roblox gaming, edits, and funny videos on YouTube, plus AUG: Austin's Universe of Games.">
+<link rel="icon" href="images/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050811;
+    --bg-soft: #080d1a;
+    --panel: #0c1324;
+    --panel-2: #0f1830;
+    --border: rgba(110, 168, 254, 0.14);
+    --border-strong: rgba(110, 168, 254, 0.28);
+    --blue: #3b82f6;
+    --blue-bright: #6fa8fe;
+    --blue-deep: #1b3f8f;
+    --glow: rgba(66, 133, 244, 0.35);
+    --white: #eef3fc;
+    --muted: #8ea0c4;
+    --muted-dim: #5b6a8c;
+    --youtube: #ff3b3b;
+    --purple: #a855f7;
+    --purple-bright: #c084fc;
+    --purple-deep: #5b21b6;
+  }
+
+  * { box-sizing: border-box; }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--white);
+    font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    overflow-x: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  }
+
+  a { text-decoration: none; color: inherit; }
+  img { max-width: 100%; display: block; }
+  ul { margin: 0; padding: 0; list-style: none; }
+
+  h1, h2, h3, .display {
+    font-family: "Rajdhani", sans-serif;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    text-wrap: balance;
+    margin: 0;
+  }
+
+  .mono {
+    font-family: "JetBrains Mono", monospace;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden;
+    clip: rect(0,0,0,0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  section, header.hero { scroll-margin-top: 84px; }
+
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 6%;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--blue-bright);
+    background: rgba(59, 130, 246, 0.08);
+    border: 1px solid var(--border-strong);
+    padding: 7px 14px;
+    border-radius: 999px;
+    margin-bottom: 20px;
+  }
+
+  .promo-banner {
+    display: block;
+    text-align: center;
+    font-family: "Rajdhani", sans-serif;
+    font-weight: 700;
+    font-size: 14.5px;
+    letter-spacing: 0.3px;
+    color: #fff;
+    padding: 11px 16px;
+    background: linear-gradient(135deg, var(--purple-deep), var(--blue-deep));
+    border-bottom: 1px solid var(--border-strong);
+    transition: background 0.2s ease;
+  }
+
+  .promo-banner:hover {
+    background: linear-gradient(135deg, var(--purple), var(--blue));
+  }
+
+  /* Reveal-on-scroll */
+  .reveal {
+    opacity: 0;
+    transform: translateY(26px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  noscript .reveal, html.no-js .reveal { opacity: 1; transform: none; }
+
+  /* ---------- Nav ---------- */
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 6%;
+    background: rgba(5, 8, 17, 0.75);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: "Rajdhani", sans-serif;
+    font-weight: 700;
+    font-size: 21px;
+    color: var(--white);
+  }
+
+  .nav-brand img {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid var(--border-strong);
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .nav-links a {
+    font-family: "Rajdhani", sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    color: var(--muted);
+    padding: 9px 16px;
+    border-radius: 10px;
+    transition: color 0.2s ease, background 0.2s ease;
+  }
+
+  .nav-links a:hover { color: var(--white); background: rgba(255,255,255,0.04); }
+
+  .nav-links a.aug-link {
+    color: var(--white);
+    background: linear-gradient(135deg, var(--blue), var(--blue-deep));
+    box-shadow: 0 0 0 1px var(--border-strong), 0 6px 18px -6px rgba(59,130,246,0.6);
+  }
+
+  .nav-links a.aug-link:hover {
+    box-shadow: 0 0 0 1px var(--border-strong), 0 8px 22px -4px rgba(59,130,246,0.8);
+    background: linear-gradient(135deg, var(--blue-bright), var(--blue));
+  }
+
+  .nav-toggle {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 8px;
+  }
+
+  .nav-toggle span {
+    width: 24px;
+    height: 2px;
+    background: var(--white);
+    border-radius: 2px;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+  }
+
+  @media (max-width: 760px) {
+    .nav-links {
+      position: fixed;
+      top: 64px;
+      left: 0;
+      right: 0;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 4px;
+      background: rgba(5, 8, 17, 0.97);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 6%;
+      transform: translateY(-130%);
+      opacity: 0;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+    .nav-links.open { transform: translateY(0); opacity: 1; }
+    .nav-links a { text-align: center; padding: 14px 16px; }
+    .nav-toggle { display: flex; }
+  }
+
+  /* ---------- Hero ---------- */
+  header.hero {
+    position: relative;
+    padding: 110px 6% 100px;
+    overflow: hidden;
+    min-height: 88vh;
+    display: flex;
+    align-items: center;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 18% 20%, rgba(59,130,246,0.22), transparent 60%),
+      radial-gradient(ellipse 50% 45% at 85% 75%, rgba(111,168,254,0.16), transparent 60%),
+      linear-gradient(180deg, #050811 0%, #060a16 60%, #05080f 100%);
+  }
+
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background-image:
+      linear-gradient(rgba(110,168,254,0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(110,168,254,0.07) 1px, transparent 1px);
+    background-size: 52px 52px;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, black, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, black, transparent 80%);
+  }
+
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(2px);
+    opacity: 0.55;
+    background: radial-gradient(circle, rgba(111,168,254,0.9), transparent 70%);
+    animation: drift 10s ease-in-out infinite;
+  }
+  .orb.o1 { width: 10px; height: 10px; top: 18%; left: 12%; animation-delay: 0s; }
+  .orb.o2 { width: 6px; height: 6px; top: 32%; left: 78%; animation-delay: 1.2s; }
+  .orb.o3 { width: 8px; height: 8px; top: 68%; left: 24%; animation-delay: 2.1s; }
+  .orb.o4 { width: 5px; height: 5px; top: 55%; left: 88%; animation-delay: 3s; }
+  .orb.o5 { width: 7px; height: 7px; top: 80%; left: 60%; animation-delay: 1.6s; }
+
+  @keyframes drift {
+    0%, 100% { transform: translateY(0); opacity: 0.4; }
+    50% { transform: translateY(-22px); opacity: 0.9; }
+  }
+
+  .hero-inner {
+    position: relative;
+    z-index: 2;
+    max-width: 1180px;
+    margin: 0 auto;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 48px;
+    align-items: center;
+  }
+
+  @media (max-width: 860px) {
+    .hero-inner { grid-template-columns: 1fr; text-align: center; }
+  }
+
+  h1.brand {
+    font-size: clamp(48px, 9vw, 96px);
+    line-height: 1;
+    background: linear-gradient(135deg, #ffffff 10%, var(--blue-bright) 55%, var(--blue) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 28px rgba(59,130,246,0.35));
+    margin-bottom: 20px;
+  }
+
+  .welcome {
+    font-size: clamp(18px, 2.1vw, 23px);
+    font-weight: 600;
+    color: var(--white);
+    max-width: 560px;
+    margin: 0 0 16px;
+    font-family: "Rajdhani", sans-serif;
+  }
+
+  .hero-desc {
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--muted);
+    max-width: 520px;
+    margin: 0 0 34px;
+  }
+
+  @media (max-width: 860px) {
+    .welcome, .hero-desc { margin-left: auto; margin-right: auto; }
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  @media (max-width: 860px) { .buttons { justify-content: center; } }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: "Rajdhani", sans-serif;
+    font-weight: 700;
+    font-size: 17px;
+    letter-spacing: 0.3px;
+    padding: 15px 28px;
+    border-radius: 12px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    white-space: nowrap;
+    cursor: pointer;
+    border: 1px solid transparent;
+  }
+
+  .btn svg { width: 19px; height: 19px; flex: 0 0 auto; }
+  .btn:hover { transform: translateY(-3px); }
+
+  .btn.primary {
+    color: #05080f;
+    background: linear-gradient(135deg, var(--blue-bright), var(--blue));
+    box-shadow: 0 10px 30px -8px rgba(59,130,246,0.6);
+  }
+  .btn.primary:hover { box-shadow: 0 14px 36px -6px rgba(59,130,246,0.75); }
+
+  .btn.outline {
+    color: var(--white);
+    background: rgba(255,255,255,0.03);
+    border-color: var(--border-strong);
+  }
+  .btn.outline:hover { background: rgba(255,255,255,0.07); border-color: var(--blue-bright); }
+
+  .btn.youtube-btn {
+    color: #fff;
+    background: linear-gradient(135deg, #ff3b3b, #c81d1d);
+    box-shadow: 0 10px 30px -8px rgba(255,59,59,0.5);
+  }
+  .btn.youtube-btn:hover { box-shadow: 0 14px 36px -6px rgba(255,59,59,0.65); }
+
+  .btn.portal-btn {
+    color: #fff;
+    background: linear-gradient(135deg, var(--purple-bright), var(--purple-deep));
+    box-shadow: 0 10px 30px -8px rgba(168,85,247,0.55);
+    font-family: "Rajdhani", sans-serif;
+  }
+  .btn.portal-btn:hover { box-shadow: 0 14px 36px -6px rgba(168,85,247,0.7); }
+
+  /* ---------- Hero showcase ---------- */
+  .showcase { display: flex; justify-content: center; align-items: center; position: relative; }
+
+  .plate {
+    position: relative;
+    width: min(320px, 72vw);
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 3px solid var(--border-strong);
+    box-shadow: 0 0 0 10px rgba(59,130,246,0.06), 0 30px 60px -20px rgba(0,0,0,0.6), 0 0 60px -10px rgba(59,130,246,0.45);
+    animation: float 5s ease-in-out infinite;
+  }
+
+  .plate img { width: 100%; height: 100%; object-fit: cover; }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+    50% { transform: translateY(-16px) rotate(1.5deg); }
+  }
+
+  /* ---------- Generic section ---------- */
+  .section { padding: 110px 6%; position: relative; }
+  .section-head { max-width: 640px; margin-bottom: 52px; }
+  .section-head.center { margin-left: auto; margin-right: auto; text-align: center; }
+  .section h2 { font-size: clamp(32px, 4.5vw, 48px); margin-bottom: 14px; }
+  .section-head p { color: var(--muted); font-size: 16px; line-height: 1.6; }
+
+  /* ---------- About ---------- */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 56px;
+    align-items: start;
+  }
+
+  @media (max-width: 900px) { .about-grid { grid-template-columns: 1fr; } }
+
+  .about-copy p {
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.75;
+    margin: 0 0 20px;
+  }
+
+  .about-copy strong { color: var(--white); }
+
+  .trait-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+
+  @media (max-width: 500px) { .trait-grid { grid-template-columns: 1fr; } }
+
+  .trait-card {
+    background: linear-gradient(180deg, var(--panel), var(--panel-2));
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px;
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .trait-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--border-strong);
+    box-shadow: 0 16px 36px -16px rgba(59,130,246,0.4);
+  }
+
+  .trait-card .icon { font-size: 26px; margin-bottom: 12px; }
+  .trait-card h3 { font-size: 18px; margin-bottom: 6px; color: var(--white); }
+  .trait-card p { font-size: 13.5px; color: var(--muted); line-height: 1.55; margin: 0; }
+
+  .trait-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 12px;
+  }
+
+  .trait-links a {
+    font-size: 12.5px;
+    font-weight: 700;
+    font-family: "Rajdhani", sans-serif;
+    color: var(--blue-bright);
+    transition: color 0.2s ease;
+  }
+
+  .trait-links a:hover { color: var(--white); }
+
+  /* ---------- YouTube ---------- */
+  .youtube-section { background: linear-gradient(180deg, transparent, rgba(255,59,59,0.03) 40%, transparent); }
+
+  .yt-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 56px;
+    align-items: center;
+  }
+
+  @media (max-width: 900px) { .yt-grid { grid-template-columns: 1fr; } }
+
+  .yt-quote {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--youtube);
+    border-radius: 12px;
+    padding: 20px 22px;
+    color: var(--muted);
+    font-size: 14.5px;
+    line-height: 1.65;
+    margin: 0 0 30px;
+  }
+
+  .yt-quote span { display: block; margin-top: 10px; color: var(--white); font-family: "Rajdhani", sans-serif; font-weight: 600; }
+
+  .yt-card {
+    position: relative;
+    display: block;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    aspect-ratio: 16 / 9;
+    background: #000;
+  }
+
+  .yt-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.4s ease;
+  }
+
+  .yt-card:hover img { transform: scale(1.04); }
+
+  .yt-card .yt-card-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%);
+    transition: background 0.2s ease;
+  }
+
+  .yt-card:hover .yt-card-overlay { background: rgba(0,0,0,0.3); }
+
+  .yt-card .play-icon {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: rgba(255,59,59,0.9);
+    border: 2px solid #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 30px -8px rgba(255,59,59,0.8);
+    transition: transform 0.2s ease;
+  }
+
+  .yt-card:hover .play-icon { transform: scale(1.08); }
+  .yt-card .play-icon svg { width: 24px; height: 24px; fill: #fff; margin-left: 3px; }
+
+  /* ---------- AUG ---------- */
+  .aug-section {
+    margin: 60px 0 0;
+    padding: 0;
+    background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(59,130,246,0.14), transparent 65%), #03060d;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .aug-inner {
+    padding: 120px 6%;
+    max-width: 1000px;
+    margin: 0 auto;
+    text-align: center;
+    position: relative;
+  }
+
+  .aug-inner::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(110,168,254,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(110,168,254,0.06) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 70% 70% at 50% 40%, black, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 40%, black, transparent 75%);
+    pointer-events: none;
+  }
+
+  .aug-cover {
+    position: relative;
+    z-index: 1;
+    max-width: 560px;
+    width: 90%;
+    margin: 0 auto 32px;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid rgba(110,168,254,0.3);
+    box-shadow: 0 0 0 1px rgba(59,130,246,0.1), 0 30px 70px -20px rgba(59,130,246,0.5);
+  }
+
+  .aug-inner p {
+    position: relative;
+    z-index: 1;
+    color: var(--muted);
+    font-size: 17px;
+    line-height: 1.75;
+    max-width: 620px;
+    margin: 0 auto 18px;
+  }
+
+  .aug-inner .buttons { position: relative; z-index: 1; justify-content: center; margin-top: 30px; }
+
+  .aug-hint {
+    position: relative;
+    z-index: 1;
+    display: block;
+    margin-top: 14px;
+    font-size: 12.5px;
+    color: var(--muted-dim);
+    font-family: "JetBrains Mono", monospace;
+  }
+
+  /* ---------- Portals modal ---------- */
+  .portal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(3, 5, 10, 0.78);
+    backdrop-filter: blur(8px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+
+  .portal-overlay.open { opacity: 1; pointer-events: auto; }
+
+  .portal-panel {
+    position: relative;
+    width: 100%;
+    max-width: 560px;
+    max-height: 85vh;
+    overflow-y: auto;
+    background: linear-gradient(180deg, var(--panel), var(--panel-2));
+    border: 1px solid rgba(168,85,247,0.3);
+    border-radius: 22px;
+    padding: 34px 30px;
+    box-shadow: 0 0 0 1px rgba(168,85,247,0.12), 0 30px 80px -20px rgba(168,85,247,0.4);
+    transform: scale(0.94) translateY(12px);
+    transition: transform 0.25s ease;
+  }
+
+  .portal-overlay.open .portal-panel { transform: scale(1) translateY(0); }
+
+  .portal-panel .eyebrow {
+    color: var(--purple-bright);
+    border-color: rgba(168,85,247,0.35);
+    background: rgba(168,85,247,0.1);
+  }
+
+  .portal-panel h2 { font-size: 26px; margin-bottom: 6px; }
+  .portal-panel .portal-sub { color: var(--muted); font-size: 14px; margin: 0 0 24px; }
+
+  .portal-close {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    color: var(--white);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease, border-color 0.2s ease;
+  }
+
+  .portal-close:hover { background: rgba(255,255,255,0.1); border-color: var(--border-strong); }
+
+  .portal-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  @media (max-width: 480px) { .portal-grid { grid-template-columns: 1fr; } }
+
+  .portal-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 14px;
+    border-radius: 14px;
+    background: rgba(168,85,247,0.06);
+    border: 1px solid rgba(168,85,247,0.2);
+    transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .portal-link:hover {
+    transform: translateY(-3px);
+    border-color: rgba(168,85,247,0.5);
+    background: rgba(168,85,247,0.14);
+  }
+
+  .portal-link .p-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(168,85,247,0.16);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    flex: 0 0 auto;
+  }
+
+  .portal-link .p-label {
+    font-family: "Rajdhani", sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--white);
+    line-height: 1.2;
+  }
+
+  .portal-link .p-sub {
+    display: block;
+    font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 400;
+    font-size: 11.5px;
+    color: var(--muted-dim);
+    margin-top: 1px;
+  }
+
+  /* ---------- Footer ---------- */
+  footer {
+    padding: 56px 6% 40px;
+    border-top: 1px solid var(--border);
+  }
+
+  .footer-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: "Rajdhani", sans-serif;
+    font-weight: 700;
+    font-size: 19px;
+  }
+
+  .footer-brand img { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--border-strong); }
+
+  .footer-links { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  .footer-links a {
+    font-family: "Rajdhani", sans-serif;
+    font-weight: 600;
+    font-size: 14.5px;
+    color: var(--muted);
+    padding: 9px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .footer-links a:hover { color: var(--white); border-color: var(--border-strong); background: rgba(255,255,255,0.03); }
+
+  .fine-print {
+    max-width: 1180px;
+    margin: 28px auto 0;
+    font-size: 12px;
+    color: var(--muted-dim);
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<a class="promo-banner" href="https://www.youtube.com/@AustinDaPizza/featured" target="_blank" rel="noopener">
+  🔔 Subscribe so Austin can hit 1k!
+</a>
+
+<nav class="nav">
+  <a class="nav-brand" href="#home">
+    <img src="images/logo.png" alt="">
+    AustinDaPizza
+  </a>
+  <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="nav-links" id="navLinks">
+    <a href="#home">Home</a>
+    <a href="https://www.youtube.com/@AustinDaPizza/featured" target="_blank" rel="noopener">YouTube</a>
+    <a href="#about">About</a>
+    <a href="/AUG/" class="aug-link">AUG</a>
+  </div>
+</nav>
+
+<header class="hero" id="home">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="orb o1"></div>
+  <div class="orb o2"></div>
+  <div class="orb o3"></div>
+  <div class="orb o4"></div>
+  <div class="orb o5"></div>
+
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <span class="eyebrow">🎮 Creator · Gamer · Builder</span>
+      <h1 class="brand">AustinDaPizza</h1>
+      <p class="welcome">Welcome to AustinDaPizza — gaming, creativity, and projects built by Austin.</p>
+      <p class="hero-desc">
+        This is my home on the web. Come watch my videos, learn a bit about me, and dive into
+        AUG — my universe of games.
+      </p>
+      <div class="buttons">
+        <a class="btn youtube-btn" href="https://www.youtube.com/@AustinDaPizza/featured" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.5 16.5v-9l7 4.5-7 4.5z"/></svg>
+          Explore YouTube Channel
+        </a>
+        <a class="btn primary" href="/AUG/">
+          🎮 Explore AUG
+        </a>
+        <button type="button" class="btn portal-btn" id="openPortals" aria-haspopup="dialog" aria-controls="portalOverlay">
+          🌀 Portals
+        </button>
+      </div>
+    </div>
+
+    <div class="showcase">
+      <div class="plate">
+        <img src="images/logo.png" alt="AustinDaPizza logo — a smug pizza slice character crossing its arms in front of a blue starburst">
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="section" id="about">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">About Austin</span>
+      <h2>Who's behind AustinDaPizza?</h2>
+    </div>
+
+    <div class="about-grid">
+      <div class="about-copy reveal">
+        <p>
+          <strong>AustinDaPizza</strong> is a YouTube channel created on <strong>October 13th, 2024</strong>.
+          Austin is a young creator who loves making videos — Roblox gaming
+          (<strong>Rivals</strong>, <strong>Driving Empire</strong>), edits, and funny content, all packed
+          into one channel. Check out the YouTube section below for the main channel!
+        </p>
+        <p>
+          Outside of filming, Austin loves dreaming up new projects — especially building games.
+          That passion turned into <strong>AUG</strong>, Austin's Universe of Games: a whole platform
+          of games Austin's built himself.
+        </p>
+      </div>
+
+      <div class="trait-grid reveal">
+        <div class="trait-card">
+          <div class="icon">🎬</div>
+          <h3>Content Creator</h3>
+          <p>Funny content, edits, and gaming videos, every week.</p>
+        </div>
+        <div class="trait-card">
+          <div class="icon">🎮</div>
+          <h3>Roblox Gamer</h3>
+          <p>Rivals, Driving Empire, and whatever's fun that week.</p>
+          <div class="trait-links">
+            <a href="https://www.roblox.com/users/7649479819/profile" target="_blank" rel="noopener">Roblox Profile ↗</a>
+            <a href="https://www.roblox.com/communities/710623145/FishGamers#!/about" target="_blank" rel="noopener">Fish Gamers ↗</a>
+          </div>
+        </div>
+        <div class="trait-card">
+          <div class="icon">🛠️</div>
+          <h3>Game Builder</h3>
+          <p>Creator of AUG — a whole universe of original games.</p>
+        </div>
+        <div class="trait-card">
+          <div class="icon">🚀</div>
+          <h3>Always Building</h3>
+          <p>New videos, new games, new projects — always something cooking.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section youtube-section" id="youtube">
+  <div class="wrap">
+    <div class="yt-grid">
+      <div class="reveal">
+        <span class="eyebrow">YouTube</span>
+        <h2 style="margin-bottom:18px;">Watch AustinDaPizza</h2>
+        <p style="color:var(--muted); font-size:16px; line-height:1.65; margin:0 0 26px;">
+          Roblox gaming, edits, and funny videos — new uploads every week. If you like what I make,
+          subscribing means a lot!
+        </p>
+        <div class="yt-quote">
+          "This channel is about edits, Roblox, and funny videos! Please sub to be a member of Da Pizza
+          Crew — my subscriber team! For those of you that have already watched and subscribed,
+          I really appreciate the support! :D"
+          <span>— Austin</span>
+        </div>
+        <div class="buttons">
+          <a class="btn youtube-btn" href="https://www.youtube.com/@AustinDaPizza/featured" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.5 16.5v-9l7 4.5-7 4.5z"/></svg>
+            Subscribe on YouTube
+          </a>
+        </div>
+      </div>
+
+      <div class="reveal">
+        <a class="yt-card" href="https://youtu.be/D83QmyWOKQM" target="_blank" rel="noopener" aria-label="Watch AustinDaPizza: The Real Intro on YouTube">
+          <img src="images/intro-video-thumb.png" alt="AustinDaPizza — The Real Intro video thumbnail">
+          <div class="yt-card-overlay">
+            <div class="play-icon"><svg viewBox="0 0 24 24"><path d="M9.5 16.5v-9l7 4.5-7 4.5z"/></svg></div>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="aug-section" id="aug">
+  <div class="aug-inner reveal">
+    <span class="eyebrow">Austin's Universe of Games</span>
+    <h2 class="sr-only">AUG — Austin's Universe of Games</h2>
+    <img class="aug-cover" src="images/aug-cover.png" alt="AUG by AustinDaPizza cover art — a player looking out over a futuristic games arcade beneath a glowing blue AUG crown logo">
+    <p>
+      Welcome to AUG — Austin's Universe of Games! This platform is packed with games for ages 5 to 12
+      to try, play, and enjoy. It's made by a kid, for kids.
+    </p>
+    <p>
+      Austin started building games in the summer of 2026 after his dad introduced him to Claude —
+      and now AUG is home to all kinds of different games he's created.
+    </p>
+    <div class="buttons">
+      <a class="btn primary" href="/AUG/">
+        🎮 Launch AUG
+      </a>
+    </div>
+    <span class="aug-hint">🕹️ 22 games and counting</span>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <img src="images/logo.png" alt="">
+      AustinDaPizza
+    </div>
+    <div class="footer-links">
+      <a href="https://www.youtube.com/@AustinDaPizza/featured" target="_blank" rel="noopener">▶ YouTube</a>
+      <a href="https://www.roblox.com/users/7649479819/profile" target="_blank" rel="noopener">🧱 Roblox Profile</a>
+      <a href="https://www.roblox.com/communities/710623145/FishGamers#!/about" target="_blank" rel="noopener">🐟 Fish Gamers</a>
+      <a href="/AUG/">🎮 AUG</a>
+    </div>
+  </div>
+  <div class="fine-print">&copy; <span id="year"></span> AustinDaPizza</div>
+</footer>
+
+<div class="portal-overlay" id="portalOverlay" role="dialog" aria-modal="true" aria-labelledby="portalTitle">
+  <div class="portal-panel">
+    <button type="button" class="portal-close" id="portalClose" aria-label="Close portals">&times;</button>
+    <span class="eyebrow">🌀 Austin's Portals</span>
+    <h2 id="portalTitle">Jump anywhere</h2>
+    <p class="portal-sub">Every link, all in one place.</p>
+    <div class="portal-grid">
+      <a class="portal-link" href="https://youtu.be/D83QmyWOKQM" target="_blank" rel="noopener">
+        <span class="p-icon">🎬</span>
+        <span class="p-label">Intro Video</span>
+      </a>
+      <a class="portal-link" href="https://www.youtube.com/@AustinDaPizza/featured" target="_blank" rel="noopener">
+        <span class="p-icon">▶️</span>
+        <span class="p-label">Channel</span>
+      </a>
+      <a class="portal-link" href="/AUG/">
+        <span class="p-icon">🎮</span>
+        <span class="p-label">AUG</span>
+      </a>
+      <a class="portal-link" href="https://www.roblox.com/users/7649479819/profile" target="_blank" rel="noopener">
+        <span class="p-icon">🧱</span>
+        <span class="p-label">Roblox Profile</span>
+      </a>
+      <a class="portal-link" href="https://www.roblox.com/communities/710623145/FishGamers#!/about" target="_blank" rel="noopener">
+        <span class="p-icon">🐟</span>
+        <span class="p-label">Fish Gamers<span class="p-sub">Roblox community</span></span>
+      </a>
+      <a class="portal-link" href="https://open.spotify.com/user/31ggp45de5vo4v7a3u476hz3ggja" target="_blank" rel="noopener">
+        <span class="p-icon">🎧</span>
+        <span class="p-label">Spotify</span>
+      </a>
+      <a class="portal-link" href="https://www.youtube.com/@AngelinaGaming23" target="_blank" rel="noopener">
+        <span class="p-icon">👧</span>
+        <span class="p-label">Sister Channel<span class="p-sub">AngelinaGaming23</span></span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  var toggle = document.getElementById('navToggle');
+  var links = document.getElementById('navLinks');
+  toggle.addEventListener('click', function () {
+    var open = links.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  links.querySelectorAll('a').forEach(function (a) {
+    a.addEventListener('click', function () {
+      links.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+    });
+  });
+
+  var portalBtn = document.getElementById('openPortals');
+  var portalOverlay = document.getElementById('portalOverlay');
+  var portalClose = document.getElementById('portalClose');
+
+  function openPortals() {
+    portalOverlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closePortals() {
+    portalOverlay.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  portalBtn.addEventListener('click', openPortals);
+  portalClose.addEventListener('click', closePortals);
+  portalOverlay.addEventListener('click', function (e) {
+    if (e.target === portalOverlay) closePortals();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closePortals();
+  });
+
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
+  } else {
+    document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('visible'); });
+  }
+</script>
+
+</body>
+</html>

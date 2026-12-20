@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f1e">
+<title>20 KILL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2280%22%3E%F0%9F%8E%AF%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<link rel="preload" as="image" href="images/cover.webp">
+<meta property="og:title" content="20 KILL">
+<meta property="og:description" content="Race 19 bots to 20 eliminations. Every kill, a new weapon.">
+<meta property="og:image" content="images/cover.webp">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- In-match HUD -->
+<div id="hud" class="hidden">
+  <div class="hud-top">
+    <div id="lb" class="lb"></div>
+    <div class="timer-box">
+      <div id="timer">3:00</div>
+      <div class="target">20 KILLS</div>
+      <div id="diffTag" class="diff-tag"></div>
+    </div>
+    <div id="myrank" class="lb hidden"></div>
+  </div>
+  <div id="killfeed"></div>
+  <div id="crosshair"></div>
+  <div id="hitmarker"></div>
+  <div id="notify"></div>
+  <div id="countdown"></div>
+  <div id="dmgnums"></div>
+  <div id="tags"></div>
+  <div id="hurt"></div>
+  <div id="hurtdirs"></div>
+  <div id="scope" class="hidden"><div class="scope-ring"></div></div>
+  <div id="protect" class="hidden">SPAWN PROTECTED</div>
+  <div id="autoTag" class="hidden">AUTO</div>
+  <div id="death" class="hidden"></div>
+  <div id="matchover" class="hidden"></div>
+  <div id="rankHud" class="hidden">
+    <img id="rankHudBadge" alt="">
+    <div class="rh-body">
+      <div class="rh-top"><span id="rankHudName"></span><span class="rh-tag">RANKED</span></div>
+      <div id="rankHudKills">Ranked Kills: 0 / 20</div>
+      <div class="rh-bar"><i id="rankHudFill"></i></div>
+    </div>
+  </div>
+  <div class="hud-bl">
+    <div class="hp-label"><span class="heart">❤</span><span id="hptext">100 / 100</span></div>
+    <div class="hp-track"><div id="hpfill"></div></div>
+    <div class="my-kills">KILLS <b id="mykills">0 / 20</b></div>
+  </div>
+  <div class="hud-br" id="weapon">
+    <img id="wicon" alt="">
+    <div class="w-num" id="wnum">WEAPON 1 / 20</div>
+    <div class="w-name" id="wname">Assault Rifle</div>
+    <div class="w-row"><span id="wdmg">40 DMG</span><span id="wammo">30 / 30</span></div>
+    <div id="reloadbar"><i></i></div>
+    <div class="w-next" id="wnext"></div>
+  </div>
+</div>
+
+<!-- Touch controls -->
+<div id="touch" class="hidden">
+  <div class="t-area"></div>
+  <div class="stick"><div class="knob"></div></div>
+  <button class="tbtn t-fire">FIRE</button>
+  <button class="tbtn t-jump">JUMP</button>
+  <button class="tbtn t-reload">R</button>
+  <button class="tbtn t-crouch">C</button>
+  <button class="tbtn t-sprint">RUN</button>
+  <button class="tbtn t-ads">AIM</button>
+  <button class="tbtn t-pause">❚❚</button>
+</div>
+
+<!-- Menus are rendered here -->
+<div id="screens" class="hidden"></div>
+
+<button id="muteBtn" type="button" aria-label="Mute all sound" title="Mute all sound (M)">🔊</button>
+
+<div id="loading">
+  <img class="load-cover-bg" src="images/cover.webp" alt="" aria-hidden="true">
+  <img class="load-cover" src="images/cover.webp" alt="20 KILL: random weapons, respawns, 20 players. Get 20 kills!">
+  <div class="load-bottom">
+    <div class="load-track"><div id="loadbar"></div></div>
+    <div id="loadmsg">Loading…</div>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

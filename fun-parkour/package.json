@@ -1,0 +1,13 @@
+{
+  "name": "fun-parkour",
+  "private": true,
+  "version": "1.0.0",
+  "description": "FUN PARKOUR, a 3D browser parkour game",
+  "scripts": {
+    "build": "esbuild js/main.js --bundle --minify --format=esm --target=es2020 --legal-comments=inline --outfile=game.min.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.0",
+    "three": "0.169.0"
+  }
+}

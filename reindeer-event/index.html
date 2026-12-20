@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#8a0f1f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>AUG Reindeer Event</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦌</text></svg>">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
+</script>
+</head>
+<body>
+<div id="title">
+  <div class="garland"></div>
+  <div class="logo"><div class="aug">AUG</div><div class="name">Reindeer</div><div class="sub">Event</div></div>
+  <div class="pill balance"><span class="sf"></span><span id="titleBal">0</span> Snowflakes</div>
+  <button class="btn green play" id="playBtn" disabled>Getting ready…</button>
+  <div class="menu">
+    <button class="btn ghost" data-open="home"><span class="ic">🏠</span>Home</button>
+    <button class="btn ghost" data-open="reindeer"><span class="ic">🦌</span>Reindeer</button>
+    <button class="btn ghost" data-open="sleigh"><span class="ic">🛷</span>Sleigh</button>
+    <button class="btn ghost" data-open="shop"><span class="ic">🎅</span>Shop</button>
+    <button class="btn ghost" data-open="arcade"><span class="ic">🎮</span>Minigames</button>
+    <button class="btn ghost" data-open="settings"><span class="ic">⚙️</span>Settings</button>
+  </div>
+  <div class="xmas" style="max-width:560px"><span class="xi">🎄</span><div class="xt">Log in on December 25th for a grand prize of 5,000 snowflakes!</div></div>
+  <div class="foot">Play minigames · Collect Snowflakes · Build your 8-reindeer team<br>A limited-time Christmas event on AUG ❄</div>
+</div>
+
+<div id="arcade" class="hidden">
+  <div class="garland"></div>
+  <div class="atop">
+    <div class="alogo"><span class="aug">AUG</span> Reindeer Event</div>
+    <div class="pill" id="balancePill" title="Snowflakes"><span class="sf"></span><span id="bal">0</span></div>
+  </div>
+  <div id="balanceDelta"></div>
+  <div class="ahead"><h1>🎮 Christmas Minigames</h1><p>Pick a game to earn Snowflakes, then spend them in the shop.</p></div>
+  <div id="arcadeXmas"></div>
+  <div id="arcadeGrid"></div>
+  <nav id="dock">
+    <button data-tab="home"><span class="ic">🏠</span>Home</button>
+    <button data-tab="reindeer"><span class="ic">🦌</span>Reindeer</button>
+    <button data-tab="sleigh"><span class="ic">🛷</span>Sleigh</button>
+    <button data-tab="shop"><span class="ic">🎅</span>Shop</button>
+    <button data-tab="settings"><span class="ic">⚙️</span>Settings</button>
+  </nav>
+</div>
+
+<div id="gameScreen" class="hidden">
+  <div id="gameTop">
+    <button id="gameBack" class="btn small ghost" title="Back">✕</button>
+    <div id="gameTitle"></div>
+    <div id="gameStats"></div>
+    <button id="gamePause" class="btn small ghost hidden" title="Pause (Esc)">❚❚</button>
+  </div>
+  <div id="gameArea"><canvas id="gameCanvas"></canvas><div id="gameOverlay" class="hidden"></div></div>
+  <div id="gameTouch"></div>
+</div>
+<div id="toasts"></div>
+
+<div id="panelWrap" class="hidden">
+  <div id="panel">
+    <div id="panelHead">
+      <div id="tabs">
+        <button data-tab="home"><span class="ic">🏠</span><span class="lbl">Home</span></button>
+        <button data-tab="reindeer"><span class="ic">🦌</span><span class="lbl">Reindeer</span></button>
+        <button data-tab="sleigh"><span class="ic">🛷</span><span class="lbl">Sleigh</span></button>
+        <button data-tab="shop"><span class="ic">🎅</span><span class="lbl">Shop</span></button>
+        <button data-tab="settings"><span class="ic">⚙️</span><span class="lbl">Settings</span></button>
+      </div>
+      <div class="pill"><span class="sf"></span><span class="balv">0</span></div>
+      <button id="panelClose" title="Close (Esc)">✕</button>
+    </div>
+    <div id="panelBody"></div>
+  </div>
+</div>
+
+<div id="modalWrap" class="hidden"><div id="modal"></div></div>
+
+<noscript><p style="padding:40px;text-align:center">AUG Reindeer Event needs JavaScript enabled.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

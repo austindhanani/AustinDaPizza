@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#3fa9f5" />
+<title>FUN PARKOUR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+<link rel="modulepreload" href="game.min.js" />
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="flash"></div>
+
+<!-- Loading -->
+<div id="loading" class="screen show">
+  <div class="logo small"><span>FUN</span><span>PARKOUR</span></div>
+  <div class="loadbar"><div id="loadfill"></div></div>
+  <p id="loadtext">Loading the game…</p>
+</div>
+
+<!-- Top bar shared by menus -->
+<div id="menubar" class="hidden">
+  <div class="coins pill"><span class="coin-icon"></span><span class="coin-val" id="menu-coins">0</span></div>
+  <div class="bar-right">
+    <button class="icon-btn" id="btn-mute-menu" title="Sound (M)">🔊</button>
+    <button class="icon-btn" id="btn-settings" title="Settings">⚙️</button>
+  </div>
+</div>
+
+<!-- Main menu -->
+<div id="menu" class="screen">
+  <div class="menu-left">
+    <div class="xmas-banner">🎄 MERRY CHRISTMAS! 🎄</div>
+    <div class="logo-row">
+      <svg class="cane" viewBox="0 0 80 150" aria-hidden="true"><path d="M24 142 V44 A20 20 0 0 1 64 44 V58" fill="none" stroke="#ffffff" stroke-width="15" stroke-linecap="round"/><path d="M24 142 V44 A20 20 0 0 1 64 44 V58" fill="none" stroke="#e53935" stroke-width="15" stroke-dasharray="10 10"/></svg>
+      <h1 class="logo"><span>FUN</span><span>PARKOUR</span></h1>
+      <svg class="cane flip" viewBox="0 0 80 150" aria-hidden="true"><path d="M24 142 V44 A20 20 0 0 1 64 44 V58" fill="none" stroke="#ffffff" stroke-width="15" stroke-linecap="round"/><path d="M24 142 V44 A20 20 0 0 1 64 44 V58" fill="none" stroke="#e53935" stroke-width="15" stroke-dasharray="10 10"/></svg>
+    </div>
+    <p class="tagline">10 stages · 100 checkpoints · 1 epic escape</p>
+    <div class="menu-buttons">
+      <button class="btn big play" data-go="stages">▶ PLAY</button>
+      <button class="btn shop" data-go="shop">🛒 SHOP</button>
+      <button class="btn skins" data-go="wardrobe">👕 SKINS</button>
+      <button class="btn abil" data-go="abilities">⚡ ABILITIES</button>
+      <button class="btn codes" data-go="codes">🎁 CODES</button>
+    </div>
+    <p class="menu-foot" id="menu-progress"></p>
+  </div>
+  <div class="menu-right">
+    <div class="preview-label"><span id="menu-skin-name">Classic Runner</span></div>
+  </div>
+</div>
+
+<!-- Stage select -->
+<div id="stages" class="screen panel-screen">
+  <div class="panel wide">
+    <div class="panel-head">
+      <button class="back" data-go="menu">‹ Back</button>
+      <h2>Choose a Stage</h2>
+      <span></span>
+    </div>
+    <div id="stage-grid" class="stage-grid"></div>
+  </div>
+</div>
+
+<!-- Shop -->
+<div id="shop" class="screen panel-screen">
+  <div class="panel wide">
+    <div class="panel-head">
+      <button class="back" id="shop-back">‹ Back</button>
+      <h2>Shop</h2>
+      <span></span>
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-tab="skins">Character Skins</button>
+      <button class="tab" data-tab="abilities">Abilities</button>
+    </div>
+    <div id="shop-note" class="note"></div>
+    <div id="shop-grid" class="item-grid"></div>
+  </div>
+</div>
+
+<!-- Wardrobe (skins) -->
+<div id="wardrobe" class="screen panel-screen">
+  <div class="panel wide">
+    <div class="panel-head">
+      <button class="back" id="wardrobe-back">‹ Back</button>
+      <h2>Your Skins</h2>
+      <button class="btn mini shop" id="wardrobe-shop">🛒 Shop</button>
+    </div>
+    <p class="note">Skins are cosmetic only — they never change speed, jumping or hitboxes.</p>
+    <div id="wardrobe-grid" class="item-grid"></div>
+  </div>
+</div>
+
+<!-- Abilities loadout -->
+<div id="abilities" class="screen panel-screen">
+  <div class="panel wide">
+    <div class="panel-head">
+      <button class="back" id="abilities-back">‹ Back</button>
+      <h2>Abilities</h2>
+      <button class="btn mini shop" id="abilities-shop">🛒 Shop</button>
+    </div>
+    <p class="note">Equip one jump upgrade and one speed boost at a time. Flight can be equipped on its own. No ability is ever required to finish a stage.</p>
+    <div id="abilities-grid" class="item-grid"></div>
+  </div>
+</div>
+
+<!-- Codes -->
+<div id="codes" class="screen panel-screen">
+  <div class="panel small center">
+    <div class="panel-head">
+      <button class="back" data-go="menu">‹ Back</button>
+      <h2>Codes</h2>
+      <span></span>
+    </div>
+    <div class="burst-gift">🎁</div>
+    <p class="note">Got a secret code? Enter it below for free coins! Each code works once.</p>
+    <form id="code-form" class="code-form" autocomplete="off">
+      <input id="code-input" type="text" maxlength="24" placeholder="ENTER CODE" autocapitalize="characters" spellcheck="false" />
+      <button class="btn play" type="submit">Redeem</button>
+    </form>
+    <div id="code-msg" class="code-msg"></div>
+  </div>
+</div>
+
+<!-- Settings -->
+<div id="settings" class="screen panel-screen">
+  <div class="panel">
+    <div class="panel-head">
+      <button class="back" id="settings-back">‹ Back</button>
+      <h2>Settings</h2>
+      <span></span>
+    </div>
+    <div class="settings-list">
+      <label class="toggle"><input type="checkbox" id="set-sound" /> <span>Sound effects</span></label>
+      <label class="toggle"><input type="checkbox" id="set-music" /> <span>Music</span></label>
+      <div class="save-status" id="save-status"></div>
+      <div class="controls-help">
+        <h3>Controls</h3>
+        <div class="ctl-grid">
+          <b>Move</b><span>WASD / Arrow keys · left-side joystick</span>
+          <b>Jump</b><span>Space · ⬆ button</span>
+          <b>Camera</b><span>Click to lock mouse, or drag · Q / E · drag right side on touch</span>
+          <b>Zoom</b><span>Mouse wheel</span>
+          <b>Flight</b><span>F to toggle · Space = up · Shift / C = down</span>
+          <b>Respawn</b><span>R (back to last checkpoint)</span>
+          <b>Pause</b><span>Esc / P</span>
+        </div>
+      </div>
+      <button class="btn danger" id="btn-reset">Reset all progress</button>
+    </div>
+  </div>
+</div>
+
+<!-- Continue dialog -->
+<div id="continue" class="screen panel-screen">
+  <div class="panel small center">
+    <h2 id="continue-title">Stage</h2>
+    <p id="continue-text"></p>
+    <div class="stack">
+      <button class="btn big play" id="btn-continue">Continue</button>
+      <button class="btn" id="btn-startover">Start from the beginning</button>
+      <button class="btn ghost" data-go="stages">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm dialog -->
+<div id="confirm" class="screen panel-screen">
+  <div class="panel small center">
+    <h2 id="confirm-title">Are you sure?</h2>
+    <p id="confirm-text"></p>
+    <div class="stack">
+      <button class="btn danger" id="confirm-yes">Yes</button>
+      <button class="btn ghost" id="confirm-no">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div class="hud-tl">
+    <div class="stage-name" id="hud-stage">Stage 1 · Beginner Park</div>
+    <div class="cp-row">
+      <div class="cp-bar"><div id="hud-cpfill"></div></div>
+      <span id="hud-cp">0/10</span>
+    </div>
+    <div class="chips" id="hud-chips"></div>
+  </div>
+  <div class="hud-tr">
+    <div class="coins pill"><span class="coin-icon"></span><span class="coin-val" id="hud-coins">0</span></div>
+    <button class="icon-btn" id="btn-mute" title="Sound (M)">🔊</button>
+    <button class="icon-btn" id="btn-pause" title="Pause (Esc)">⏸</button>
+  </div>
+  <div class="hud-bl" id="hud-skin"></div>
+  <div class="hud-hint" id="hud-hint"></div>
+  <div class="hud-timer" id="hud-timer">0:00</div>
+</div>
+
+<!-- Touch controls -->
+<div id="touch-ui" class="hidden">
+  <div id="joystick"><div id="joy-knob"></div></div>
+  <div class="joy-hint">Drag here to move</div>
+  <div class="touch-right">
+    <button id="btn-fly" class="tbtn fly hidden">🕊️<small>FLY</small></button>
+    <div class="fly-pad hidden" id="fly-pad">
+      <button id="btn-up" class="tbtn small">▲</button>
+      <button id="btn-down" class="tbtn small">▼</button>
+    </div>
+    <button id="btn-jump" class="tbtn jump">⬆<small>JUMP</small></button>
+  </div>
+</div>
+
+<!-- Pause -->
+<div id="pause" class="screen panel-screen">
+  <div class="panel small center">
+    <h2>Paused</h2>
+    <div class="stack">
+      <button class="btn big play" id="btn-resume">▶ Resume</button>
+      <button class="btn" id="btn-respawn">↩ Back to Checkpoint</button>
+      <button class="btn" id="btn-restart">⟲ Restart Stage</button>
+      <button class="btn shop" id="btn-pause-shop">🛒 Shop</button>
+      <button class="btn ghost" id="btn-pause-menu">🏠 Main Menu</button>
+    </div>
+  </div>
+</div>
+
+<!-- Stage complete -->
+<div id="complete" class="screen panel-screen">
+  <div class="panel small center celebrate">
+    <div class="burst">⭐</div>
+    <h2 id="complete-title">Stage Complete!</h2>
+    <div class="summary" id="complete-summary"></div>
+    <div class="stack">
+      <button class="btn big play" id="btn-next">Next Stage ▶</button>
+      <button class="btn" id="btn-replay">⟲ Replay</button>
+      <button class="btn ghost" id="btn-complete-menu">🏠 Main Menu</button>
+    </div>
+  </div>
+</div>
+
+<!-- Final victory -->
+<div id="final" class="screen panel-screen">
+  <div class="panel center final-panel">
+    <div class="trophy">🏆</div>
+    <h1 class="logo"><span>YOU</span><span>ESCAPED!</span></h1>
+    <p class="final-text">You conquered all 10 stages of <b>FUN PARKOUR</b>. Legendary!</p>
+    <div class="summary" id="final-summary"></div>
+    <div class="stack">
+      <button class="btn big shop" id="btn-final-shop">🛒 Spend your coins</button>
+      <button class="btn" id="btn-final-stages">Stage Select</button>
+      <button class="btn ghost" id="btn-final-menu">🏠 Main Menu</button>
+    </div>
+  </div>
+</div>
+
+<div id="floaters"></div>
+<div id="toasts"></div>
+<div id="rotate-hint">Tip: landscape mode gives you more room to play!</div>
+
+<script type="module" src="game.min.js"></script>
+</body>
+</html>

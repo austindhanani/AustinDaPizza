@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#14123a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Racket Legends</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="flash"></div>
+
+<!-- Loading -->
+<div id="loading" class="screen show">
+  <div class="load-blur"></div>
+  <img class="load-art" src="images/loading.webp" alt="Racket Legends">
+  <div class="load-foot"><div class="loadbar"><div></div></div><span>LOADING</span></div>
+</div>
+
+<!-- Top bar (menus) -->
+<div id="topbar" class="hidden">
+  <button class="profile-chip" data-goto="profile" aria-label="Player profile">
+    <img id="chip-avatar" alt=""><span id="chip-name">Player</span>
+  </button>
+  <div class="coins"><span class="coin-ico"></span><span id="coin-count">0</span></div>
+</div>
+
+<!-- Main menu -->
+<section id="screen-menu" class="screen">
+  <div class="menu-left">
+    <div class="logo">
+      <span class="l1">RACKET</span><span class="l2">LEGENDS</span>
+      <div class="tagline">Arcade Tennis · Power Moves · Team Battles</div>
+    </div>
+    <nav class="menu-buttons">
+      <button class="btn big primary" data-goto="play"><span>▶</span> PLAY</button>
+      <button class="btn" data-goto="rackets"><span>🎾</span> RACKET SHOP</button>
+      <button class="btn" data-goto="skins"><span>🧢</span> AVATAR SHOP</button>
+      <button class="btn" data-goto="profile"><span>🏆</span> PROFILE</button>
+      <button class="btn" data-goto="settings"><span>⚙</span> SETTINGS</button>
+      <button class="btn" data-goto="codes"><span>🎁</span> CODES</button>
+    </nav>
+  </div>
+  <div class="menu-equip" id="menu-equip"></div>
+  <div class="floaty b1"></div><div class="floaty b2"></div><div class="floaty b3"></div>
+</section>
+
+<!-- Play setup -->
+<section id="screen-play" class="screen panel-screen">
+  <div class="panel">
+    <header><button class="back" data-goto="menu">‹</button><h2>CHOOSE YOUR MATCH</h2></header>
+    <div class="scroll">
+      <h3>Match size</h3>
+      <div class="modes" id="mode-list"></div>
+      <h3>Rival difficulty</h3>
+      <div class="seg" id="diff-seg"></div>
+      <h3>Match length</h3>
+      <div class="seg" id="len-seg"></div>
+      <p class="note">You control the player with the yellow arrow. Teammates and rivals are AI bots.</p>
+      <details class="controls-help" open>
+        <summary>Controls</summary>
+        <div class="ctrl-grid">
+          <div><kbd>W A S D</kbd> / <kbd>Arrows</kbd></div><div>Move · aim shots (←/→ direction, ↑ deep, ↓ short)</div>
+          <div><kbd>Left click</kbd></div><div>Hit</div>
+          <div><kbd>Right click</kbd></div><div>Serve (once to toss, again to strike)</div>
+          <div><kbd>Space</kbd></div><div>Jump (jump at high balls to SMASH)</div>
+          <div><kbd>E</kbd> / <kbd>Shift</kbd></div><div>Arm power move when the meter is full</div>
+          <div><kbd>Esc</kbd> / <kbd>P</kbd></div><div>Pause</div>
+        </div>
+        <p class="note">Time your swing as the ball reaches you: the ring under your feet turns green when the ball is in range. Gamepads and touch screens are supported.</p>
+      </details>
+    </div>
+    <footer><button class="btn big primary" id="start-btn">START MATCH ▶</button></footer>
+  </div>
+</section>
+
+<!-- Racket shop -->
+<section id="screen-rackets" class="screen panel-screen">
+  <div class="panel wide">
+    <header><button class="back" data-goto="menu">‹</button><h2>RACKET SHOP</h2></header>
+    <div class="scroll"><div class="cards" id="racket-cards"></div></div>
+  </div>
+</section>
+
+<!-- Avatar shop -->
+<section id="screen-skins" class="screen panel-screen">
+  <div class="panel wide">
+    <header><button class="back" data-goto="menu">‹</button><h2>AVATAR SHOP</h2></header>
+    <div class="scroll"><div class="cards" id="skin-cards"></div></div>
+  </div>
+</section>
+
+<!-- Settings -->
+<section id="screen-settings" class="screen panel-screen">
+  <div class="panel">
+    <header><button class="back" data-goto="menu">‹</button><h2>SETTINGS</h2></header>
+    <div class="scroll settings" id="settings-body">
+      <h3>Sound</h3>
+      <label class="row"><span>Sound</span><input type="checkbox" data-set="sound" class="toggle"></label>
+      <label class="row"><span>Effects volume</span><input type="range" min="0" max="1" step="0.05" data-set="sfxVol"></label>
+      <label class="row"><span>Music volume</span><input type="range" min="0" max="1" step="0.05" data-set="musicVol"></label>
+      <h3>Graphics</h3>
+      <div class="row"><span>Quality</span><div class="seg small" data-seg="quality"></div></div>
+      <label class="row"><span>Shadows</span><input type="checkbox" data-set="shadows" class="toggle"></label>
+      <h3>Camera</h3>
+      <div class="row"><span>View</span><div class="seg small" data-seg="camera"></div></div>
+      <label class="row"><span>Camera shake</span><input type="checkbox" data-set="shake" class="toggle"></label>
+      <h3>Gameplay</h3>
+      <label class="row"><span>Landing marker &amp; hit ring</span><input type="checkbox" data-set="aids" class="toggle"></label>
+      <label class="row"><span>Auto-swing assist</span><input type="checkbox" data-set="autoSwing" class="toggle"></label>
+      <div class="row"><span>On-screen controls</span><div class="seg small" data-seg="touchControls"></div></div>
+      <h3>Data</h3>
+      <div class="row"><span>Reset all progress</span><button class="btn danger small" id="reset-btn">RESET</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- Codes -->
+<section id="screen-codes" class="screen panel-screen">
+  <div class="panel">
+    <header><button class="back" data-goto="menu">‹</button><h2>CODES</h2></header>
+    <div class="scroll">
+      <h3>Enter a code</h3>
+      <form id="code-form" class="code-form">
+        <input id="code-input" maxlength="20" autocomplete="off" spellcheck="false" placeholder="ENTER CODE" aria-label="Code">
+        <button class="btn primary" type="submit">REDEEM</button>
+      </form>
+      <p id="code-msg" class="code-msg"></p>
+      <h3>Redeemed</h3>
+      <div id="code-list" class="note">No codes redeemed yet.</div>
+    </div>
+  </div>
+</section>
+
+<!-- Profile -->
+<section id="screen-profile" class="screen panel-screen">
+  <div class="panel">
+    <header><button class="back" data-goto="menu">‹</button><h2>PLAYER PROFILE</h2></header>
+    <div class="scroll" id="profile-body"></div>
+  </div>
+</section>
+
+<!-- In-game HUD -->
+<div id="hud" class="hidden">
+  <div id="scoreboard">
+    <div class="sb-head"><span></span><span>SETS</span><span>GAMES</span><span>PTS</span></div>
+    <div class="sb-row t0"><span class="name"><i class="srv"></i><b></b></span><span class="sets"></span><span class="games"></span><span class="pts"></span></div>
+    <div class="sb-row t1"><span class="name"><i class="srv"></i><b></b></span><span class="sets"></span><span class="games"></span><span class="pts"></span></div>
+    <div class="sb-info"></div>
+  </div>
+  <button id="pause-btn" aria-label="Pause">❚❚</button>
+  <div id="countdown"></div>
+  <div id="banner"><div class="title"></div><div class="sub"></div></div>
+  <div id="toasts"></div>
+  <div id="prompt"></div>
+  <div id="power">
+    <div class="pw-label"><span id="pw-name"></span><span id="pw-hint"></span></div>
+    <div class="pw-bar"><div id="pw-fill"></div></div>
+  </div>
+  <div id="touch-controls">
+    <div id="joy-zone"><div id="joy-base"><div id="joy-knob"></div></div><span class="joy-hint">MOVE</span></div>
+    <div id="touch-buttons">
+      <button data-act="power" class="tb power" aria-label="Power move">⚡<span>POWER</span></button>
+      <button data-act="serve" class="tb serve" aria-label="Serve">SERVE</button>
+      <button data-act="jump" class="tb jump" aria-label="Jump">JUMP</button>
+      <button data-act="hit" class="tb hit" aria-label="Hit">HIT</button>
+    </div>
+  </div>
+</div>
+
+<!-- Pause -->
+<div id="pause" class="overlay hidden">
+  <div class="panel small-panel">
+    <h2>PAUSED</h2>
+    <button class="btn big primary" id="resume-btn">RESUME</button>
+    <button class="btn" id="pause-settings-btn">CAMERA: <span id="pause-cam"></span></button>
+    <button class="btn" id="pause-sound-btn">SOUND: <span id="pause-sound"></span></button>
+    <button class="btn danger" id="quit-btn">QUIT MATCH</button>
+  </div>
+</div>
+
+<!-- Results -->
+<div id="results" class="overlay hidden">
+  <div class="panel results-panel">
+    <h1 id="res-title">VICTORY!</h1>
+    <div id="res-score"></div>
+    <div class="res-cols">
+      <div id="res-stats"></div>
+      <div id="res-coins"></div>
+    </div>
+    <div class="res-buttons">
+      <button class="btn big primary" id="rematch-btn">PLAY AGAIN</button>
+      <button class="btn" id="menu-btn">MAIN MENU</button>
+    </div>
+  </div>
+</div>
+
+<div id="rotate-hint">↻ Rotate your device to landscape for the best experience</div>
+<div id="modal" class="overlay hidden"><div class="panel small-panel"><p id="modal-text"></p><div class="res-buttons"><button class="btn danger" id="modal-yes">YES</button><button class="btn" id="modal-no">CANCEL</button></div></div></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roblox Would You Rather</title>
+<style>
+  :root {
+    --bg: #0a0b10;
+    --panel: #14151f;
+    --panel-2: #1a1c28;
+    --red: #ff3b4e;
+    --red-2: #ff6b5c;
+    --blue: #3bb2ff;
+    --gold: #ffd23b;
+    --purple: #a35bff;
+    --text: #f2f4f8;
+    --muted: #8b90a5;
+    --border: rgba(255,255,255,0.08);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+  }
+
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse 70% 45% at 20% -5%, rgba(255,59,78,0.16), transparent 60%),
+      radial-gradient(ellipse 70% 45% at 85% 10%, rgba(59,178,255,0.14), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 50% 100%, rgba(163,91,255,0.12), transparent 60%),
+      linear-gradient(180deg, #08090d 0%, #0a0b10 100%);
+  }
+
+  .blocks {
+    position: absolute;
+    inset: 0;
+    opacity: 0.05;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.6) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.6) 1px, transparent 1px);
+    background-size: 42px 42px;
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 34px;
+  }
+
+  .logo-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+
+  h1 {
+    font-size: clamp(32px, 6vw, 54px);
+    margin: 0 0 10px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    background: linear-gradient(90deg, var(--red-2), var(--gold) 50%, var(--blue));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    line-height: 1.05;
+  }
+
+  .sub {
+    color: var(--muted);
+    font-size: 16px;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  /* -------- progress -------- */
+  .progress-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 auto 22px;
+    max-width: 640px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .progress-track {
+    max-width: 640px;
+    margin: 0 auto 30px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--red), var(--gold));
+    width: 0%;
+    transition: width 0.4s ease;
+  }
+
+  /* -------- quiz card -------- */
+  .quiz-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 28px 22px 32px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+
+  .category-tag {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+  }
+  .tag-game { background: rgba(59,178,255,0.15); color: var(--blue); }
+  .tag-limited { background: rgba(255,210,59,0.15); color: var(--gold); }
+  .tag-gamepass { background: rgba(163,91,255,0.16); color: var(--purple); }
+  .tag-item { background: rgba(255,59,78,0.15); color: var(--red-2); }
+
+  .prompt {
+    font-size: clamp(20px, 3.4vw, 26px);
+    font-weight: 800;
+    margin: 0 0 26px;
+  }
+
+  .options {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  @media (max-width: 680px) {
+    .options { grid-template-columns: 1fr; }
+    .vs-badge { margin: 4px auto; }
+  }
+
+  .option {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 22px 16px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, opacity 0.3s ease;
+    position: relative;
+  }
+
+  .option:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255,255,255,0.22);
+  }
+
+  .option.chosen {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 2px rgba(255,210,59,0.3), 0 12px 30px rgba(255,210,59,0.15);
+  }
+
+  .option.faded {
+    opacity: 0.35;
+    transform: scale(0.97);
+  }
+
+  .option.locked {
+    cursor: default;
+  }
+
+  .pic {
+    width: 100px;
+    height: 100px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 46px;
+    margin-bottom: 14px;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12), 0 10px 24px rgba(0,0,0,0.35);
+  }
+
+  .opt-name {
+    font-weight: 800;
+    font-size: 17px;
+    margin-bottom: 4px;
+  }
+
+  .opt-sub {
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  .check {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--gold);
+    color: #1a1400;
+    font-size: 14px;
+    font-weight: 900;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .option.chosen .check { display: flex; }
+
+  .vs-badge {
+    align-self: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--red), var(--purple));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 13px;
+    letter-spacing: 0.02em;
+    box-shadow: 0 6px 18px rgba(255,59,78,0.35);
+    flex-shrink: 0;
+  }
+
+  /* -------- results -------- */
+  .results-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 32px 24px;
+    text-align: center;
+    display: none;
+  }
+
+  .results-card h2 {
+    font-size: clamp(24px, 4vw, 32px);
+    margin: 0 0 6px;
+  }
+
+  .results-card p.lead {
+    color: var(--muted);
+    margin: 0 0 26px;
+  }
+
+  .archetype {
+    display: inline-block;
+    padding: 14px 22px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(255,59,78,0.14), rgba(255,210,59,0.10));
+    border: 1px solid var(--border);
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 30px;
+  }
+
+  .archetype span {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 500;
+    margin-top: 4px;
+  }
+
+  .recap-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 12px;
+    margin-bottom: 30px;
+    text-align: left;
+  }
+
+  .recap-item {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+  }
+
+  .recap-pic {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+  }
+
+  .recap-name {
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  button.action {
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 12px 22px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+  }
+
+  button.action:hover { transform: translateY(-2px); }
+
+  .btn-primary {
+    background: linear-gradient(90deg, var(--red), var(--red-2));
+    color: white;
+    border: none;
+  }
+
+  .btn-secondary {
+    background: var(--panel-2);
+    color: var(--text);
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 18px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    z-index: 10;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12.5px;
+    margin-top: 40px;
+  }
+</style>
+</head>
+<body>
+
+<div class="backdrop"><div class="blocks"></div></div>
+
+<div class="wrap">
+  <header>
+    <div class="logo-badge">🎮 Not affiliated with Roblox Corporation</div>
+    <h1>Roblox Would You Rather</h1>
+    <p class="sub">Pick a side across 12 rounds of games, limiteds, items &amp; gamepasses. No wrong answers — just vibes.</p>
+  </header>
+
+  <div class="progress-row">
+    <span id="qLabel">Question 1 of 12</span>
+    <span id="scoreLabel"></span>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+  <div class="quiz-card" id="quizCard">
+    <span class="category-tag" id="catTag">Games</span>
+    <h2 class="prompt" id="promptText">Would you rather main...</h2>
+
+    <div class="options">
+      <div class="option" id="optA" onclick="choose('A')">
+        <div class="check">✓</div>
+        <div class="pic" id="picA"></div>
+        <div class="opt-name" id="nameA"></div>
+        <div class="opt-sub" id="subA"></div>
+      </div>
+
+      <div class="vs-badge">VS</div>
+
+      <div class="option" id="optB" onclick="choose('B')">
+        <div class="check">✓</div>
+        <div class="pic" id="picB"></div>
+        <div class="opt-name" id="nameB"></div>
+        <div class="opt-sub" id="subB"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="results-card" id="resultsCard">
+    <h2>You made it through all 12! 🎉</h2>
+    <p class="lead">Here's every pick you made this round.</p>
+    <div class="archetype" id="archetype"></div>
+    <div class="recap-grid" id="recapGrid"></div>
+    <div class="btn-row">
+      <button class="action btn-primary" onclick="restart()">Play Again</button>
+      <button class="action btn-secondary" onclick="copyResults()">Copy My Results</button>
+    </div>
+  </div>
+
+  <footer>Made for fun by a Roblox fan. Roblox and all game/item names are trademarks of their respective owners.</footer>
+</div>
+
+<div class="toast" id="toast">Copied to clipboard!</div>
+
+<script>
+  const questions = [
+    {
+      category: "game",
+      label: "Games",
+      prompt: "Would you rather only ever play...",
+      a: { name: "Adopt Me!", sub: "Raise pets, trade, roleplay", emoji: "🐶", grad: "linear-gradient(135deg,#ffb6d9,#a35bff)" },
+      b: { name: "Brookhaven RP", sub: "Open-world roleplay", emoji: "🏡", grad: "linear-gradient(135deg,#7fe0c9,#3bb2ff)" }
+    },
+    {
+      category: "game",
+      label: "Games",
+      prompt: "Would you rather grind levels in...",
+      a: { name: "Blox Fruits", sub: "Devil fruits & swordplay", emoji: "🍈", grad: "linear-gradient(135deg,#2e2b5f,#3bb2ff)" },
+      b: { name: "Pet Simulator 99", sub: "Collect pets, break eggs", emoji: "🐾", grad: "linear-gradient(135deg,#ff6b9d,#ffd23b)" }
+    },
+    {
+      category: "game",
+      label: "Games",
+      prompt: "Would you rather spend the night playing...",
+      a: { name: "Murder Mystery 2", sub: "Murderer, sheriff, or innocent", emoji: "🔪", grad: "linear-gradient(135deg,#2b0d0d,#ff3b4e)" },
+      b: { name: "Piggy", sub: "Escape the horror chapters", emoji: "🐷", grad: "linear-gradient(135deg,#ff9ecb,#2b0d1f)" }
+    },
+    {
+      category: "game",
+      label: "Games",
+      prompt: "Would you rather test your nerves in...",
+      a: { name: "Doors", sub: "Survive the hotel's floors", emoji: "🚪", grad: "linear-gradient(135deg,#1b1030,#a35bff)" },
+      b: { name: "Tower of Hell", sub: "Rage-quit obby climbing", emoji: "🗼", grad: "linear-gradient(135deg,#ff6b3b,#ff3b4e)" }
+    },
+    {
+      category: "limited",
+      label: "Limiteds",
+      prompt: "Would you rather flex...",
+      a: { name: "Dominus Empyreus", sub: "The OG black & gold Dominus", emoji: "👑", grad: "linear-gradient(135deg,#111,#ffd23b)" },
+      b: { name: "Sparkle Time Fedora", sub: "Iconic sparkly pink topper", emoji: "🎩", grad: "linear-gradient(135deg,#ff6bd6,#a35bff)" }
+    },
+    {
+      category: "limited",
+      label: "Limiteds",
+      prompt: "Would you rather equip...",
+      a: { name: "Valkyrie Helm", sub: "Legendary winged helmet", emoji: "🪖", grad: "linear-gradient(135deg,#3bb2ff,#c8d6e5)" },
+      b: { name: "Korblox Deathwalker", sub: "Menacing bone legs", emoji: "💀", grad: "linear-gradient(135deg,#1a0000,#ff3b4e)" }
+    },
+    {
+      category: "limited",
+      label: "Limiteds",
+      prompt: "Would you rather collect...",
+      a: { name: "Domino Crown", sub: "Classic black & white crown", emoji: "👑", grad: "linear-gradient(135deg,#111,#eee)" },
+      b: { name: "Bloxy Cola", sub: "The famous catalog can", emoji: "🥤", grad: "linear-gradient(135deg,#ff3b4e,#fff)" }
+    },
+    {
+      category: "limited",
+      label: "Limiteds",
+      prompt: "Would you rather wear...",
+      a: { name: "Clockwork's Shades", sub: "Steampunk bronze glasses", emoji: "🕶️", grad: "linear-gradient(135deg,#8a5a2b,#ffd23b)" },
+      b: { name: "Ghostly Wraith Wings", sub: "Spooky translucent wings", emoji: "👻", grad: "linear-gradient(135deg,#0d2b2b,#7fe0c9)" }
+    },
+    {
+      category: "gamepass",
+      label: "Gamepasses",
+      prompt: "Would you rather always own the...",
+      a: { name: "VIP Server Pass", sub: "Private server perks", emoji: "⭐", grad: "linear-gradient(135deg,#a35bff,#ffd23b)" },
+      b: { name: "2x Cash Boost", sub: "Double in-game earnings", emoji: "💰", grad: "linear-gradient(135deg,#1b3d1b,#7fe07f)" }
+    },
+    {
+      category: "gamepass",
+      label: "Gamepasses",
+      prompt: "Would you rather buy the...",
+      a: { name: "Auto-Farm Pass", sub: "Grinds resources for you", emoji: "🤖", grad: "linear-gradient(135deg,#2b2b3d,#3bb2ff)" },
+      b: { name: "Fly Gamepass", sub: "Soar around the map", emoji: "🕊️", grad: "linear-gradient(135deg,#3bb2ff,#fff)" }
+    },
+    {
+      category: "item",
+      label: "Items",
+      prompt: "Would you rather rock the...",
+      a: { name: "Classic Fedora", sub: "The default catalog classic", emoji: "🎩", grad: "linear-gradient(135deg,#4a2f1a,#a3703f)" },
+      b: { name: "Cowboy Hat", sub: "Old-school catalog staple", emoji: "🤠", grad: "linear-gradient(135deg,#6b3f1d,#ffb347)" }
+    },
+    {
+      category: "item",
+      label: "Items",
+      prompt: "Would you rather be seen wearing...",
+      a: { name: "The Noob", sub: "Default noob outfit", emoji: "🧍", grad: "linear-gradient(135deg,#ffd23b,#3bb2ff)" },
+      b: { name: "Correct the Guest", sub: "The meme grey guest fit", emoji: "🧑", grad: "linear-gradient(135deg,#888,#444)" }
+    }
+  ];
+
+  let order = questions.map((_, i) => i);
+  let current = 0;
+  let picks = [];
+
+  const qLabel = document.getElementById('qLabel');
+  const progressFill = document.getElementById('progressFill');
+  const catTag = document.getElementById('catTag');
+  const promptText = document.getElementById('promptText');
+  const optA = document.getElementById('optA');
+  const optB = document.getElementById('optB');
+  const quizCard = document.getElementById('quizCard');
+  const resultsCard = document.getElementById('resultsCard');
+  const progressRowElems = document.querySelectorAll('.progress-row, .progress-track');
+
+  function fillOption(prefix, data) {
+    document.getElementById('pic' + prefix).textContent = data.emoji;
+    document.getElementById('pic' + prefix).style.background = data.grad;
+    document.getElementById('name' + prefix).textContent = data.name;
+    document.getElementById('sub' + prefix).textContent = data.sub;
+  }
+
+  function render() {
+    const q = questions[order[current]];
+    qLabel.textContent = `Question ${current + 1} of ${questions.length}`;
+    progressFill.style.width = `${(current / questions.length) * 100}%`;
+
+    catTag.textContent = q.label;
+    catTag.className = 'category-tag tag-' + q.category;
+    promptText.textContent = q.prompt;
+
+    fillOption('A', q.a);
+    fillOption('B', q.b);
+
+    optA.classList.remove('chosen', 'faded', 'locked');
+    optB.classList.remove('chosen', 'faded', 'locked');
+  }
+
+  function choose(side) {
+    if (optA.classList.contains('locked')) return;
+    const q = questions[order[current]];
+    const chosenData = side === 'A' ? q.a : q.b;
+
+    optA.classList.add('locked');
+    optB.classList.add('locked');
+
+    if (side === 'A') {
+      optA.classList.add('chosen');
+      optB.classList.add('faded');
+    } else {
+      optB.classList.add('chosen');
+      optA.classList.add('faded');
+    }
+
+    picks.push({ category: q.category, label: q.label, ...chosenData });
+
+    setTimeout(() => {
+      current++;
+      if (current < questions.length) {
+        render();
+      } else {
+        showResults();
+      }
+    }, 550);
+  }
+
+  function showResults() {
+    progressFill.style.width = '100%';
+    qLabel.textContent = `Question ${questions.length} of ${questions.length}`;
+    quizCard.style.display = 'none';
+    progressRowElems.forEach(el => el.style.display = 'none');
+    resultsCard.style.display = 'block';
+
+    const counts = {};
+    picks.forEach(p => counts[p.category] = (counts[p.category] || 0) + 1);
+    const topCategory = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
+
+    const archetypes = {
+      game: { title: "The Gameplay Grinder", desc: "You care more about what you're playing than what you're wearing." },
+      limited: { title: "The Avatar Collector", desc: "Your inventory value means more to you than your K/D." },
+      gamepass: { title: "The Robux Investor", desc: "You'd rather buy the edge than grind for it." },
+      item: { title: "The Catalog Purist", desc: "Classic fits never go out of style, and neither do you." }
+    };
+    const arch = archetypes[topCategory];
+    document.getElementById('archetype').innerHTML =
+      `🏆 Your Roblox type: ${arch.title}<span>${arch.desc}</span>`;
+
+    const grid = document.getElementById('recapGrid');
+    grid.innerHTML = '';
+    picks.forEach((p, i) => {
+      const div = document.createElement('div');
+      div.className = 'recap-item';
+      div.innerHTML = `
+        <div class="recap-pic" style="background:${p.grad}">${p.emoji}</div>
+        <div class="recap-name">${p.name}</div>
+      `;
+      grid.appendChild(div);
+    });
+  }
+
+  function restart() {
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    current = 0;
+    picks = [];
+    resultsCard.style.display = 'none';
+    quizCard.style.display = 'block';
+    progressRowElems.forEach(el => el.style.display = '');
+    render();
+  }
+
+  function copyResults() {
+    const lines = picks.map((p, i) => `${i + 1}. ${p.emoji} ${p.name}`);
+    const text = `🎮 My Roblox Would You Rather picks:\n${lines.join('\n')}`;
+    navigator.clipboard.writeText(text).then(() => {
+      const toast = document.getElementById('toast');
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1800);
+    });
+  }
+
+  render();
+</script>
+
+</body>
+</html>

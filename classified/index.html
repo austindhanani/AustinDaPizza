@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CLASSIFIED</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<!-- ============ MAIN MENU ============ -->
+<section id="screen-menu" class="screen">
+  <header class="menu-top">
+    <div class="logo-wrap">
+      <div class="logo" data-text="CLASSIFIED">CLASSIFIED</div>
+      <div class="logo-sub">TOP SECRET // IRONCLAD BASE // EYES ONLY</div>
+    </div>
+    <div class="wallet"><span class="wallet-label">FUNDS</span><span class="money" id="menuMoney">$0</span></div>
+  </header>
+  <nav class="tabs">
+    <button class="tab active" data-tab="play">PLAY</button>
+    <button class="tab" data-tab="shop">SHOP</button>
+    <button class="tab" data-tab="settings">SETTINGS</button>
+    <button class="tab" data-tab="codes">CODES</button>
+  </nav>
+  <div class="tab-body" id="tab-play">
+    <div class="panel play-panel">
+      <h2 class="panel-title">MISSION BRIEFING</h2>
+      <p class="brief">10 operatives. One <b class="c-red">Murderer</b>. One <b class="c-blue">Sheriff</b>. Doctors who can bring the fallen back. Trust no one.</p>
+      <div class="diff-label">SELECT DIFFICULTY</div>
+      <div class="diff-row" id="diffRow">
+        <button class="diff" data-diff="easy"><span class="d-name">EASY</span><span class="d-desc">Slow, careless bots</span><span class="d-pay">Up to $30</span></button>
+        <button class="diff selected" data-diff="medium"><span class="d-name">MEDIUM</span><span class="d-desc">Balanced awareness</span><span class="d-pay">Up to $60</span></button>
+        <button class="diff" data-diff="hard"><span class="d-name">HARD</span><span class="d-desc">Sharp, ruthless bots</span><span class="d-pay">Up to $100</span></button>
+      </div>
+      <div class="role-ability" id="playAbility"></div>
+      <button class="btn big deploy" id="btnDeploy">DEPLOY &#9658;</button>
+      <div class="touch-ref">Touch: left stick to move and climb ladders, tap the screen or ATTACK to strike, and use the on-screen buttons for every ability.</div>
+      <div class="controls-ref">
+        <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move / climb ladders</div>
+        <div><kbd>LMB</kbd>/<kbd>Space</kbd> Attack</div>
+        <div><kbd>1</kbd> Disguise <kbd>2</kbd> Gun <kbd>3</kbd> Knife <kbd>4</kbd> Bombs <kbd>F</kbd> Plant</div>
+        <div><kbd>E</kbd> Quick stab <kbd>Q</kbd> Quick shot <kbd>R</kbd> Reload</div>
+        <div><kbd>H</kbd> Doctor medkit</div>
+        <div><kbd>E</kbd><kbd>E</kbd> Meeting (Murderer: <kbd>M</kbd><kbd>M</kbd>)</div>
+        <div><kbd>Esc</kbd>/<kbd>P</kbd> Pause</div>
+      </div>
+    </div>
+  </div>
+  <div class="tab-body hidden" id="tab-shop">
+    <div class="panel shop-panel">
+      <div class="shop-cats" id="shopCats">
+        <button class="cat active" data-cat="skins">WEAPON SKINS</button>
+        <button class="cat" data-cat="avatars">AVATARS</button>
+        <button class="cat" data-cat="speed">SPEED UPGRADES</button>
+        <button class="cat" data-cat="abilities">SPECIAL ABILITIES</button>
+      </div>
+      <div class="shop-body" id="shopBody"></div>
+    </div>
+  </div>
+  <div class="tab-body hidden" id="tab-codes">
+    <div class="panel codes-panel">
+      <h2 class="panel-title">REDEEM A CODE</h2>
+      <p class="brief">Got a code? Enter it below to claim your reward. Each code works once. More codes will be added soon.</p>
+      <form class="code-row" id="codeForm" autocomplete="off">
+        <input type="text" id="codeInput" maxlength="32" placeholder="ENTER CODE" spellcheck="false" aria-label="Code">
+        <button class="btn big primary" type="submit">REDEEM</button>
+      </form>
+      <div class="code-msg" id="codeMsg"></div>
+      <div class="set-label" style="margin-top:22px">REDEEMED CODES</div>
+      <div class="code-list" id="codeList"></div>
+    </div>
+  </div>
+  <div class="tab-body hidden" id="tab-settings">
+    <div class="panel settings-panel">
+      <h2 class="panel-title">SETTINGS</h2>
+      <div class="set-row">
+        <div class="set-label">GRAPHICS QUALITY</div>
+        <div class="seg" id="gfxSeg">
+          <button data-gfx="low">LOW</button><button data-gfx="medium">MEDIUM</button><button data-gfx="high">HIGH</button><button data-gfx="ultra">ULTRA</button>
+        </div>
+        <div class="set-hint" id="gfxHint"></div>
+      </div>
+      <div class="set-row">
+        <div class="set-label">ALL AUDIO</div>
+        <button class="btn big mute-all" id="muteAll">MUTE ALL AUDIO</button>
+        <div class="set-hint" id="muteAllHint"></div>
+      </div>
+      <div class="set-row">
+        <div class="set-label">MUSIC VOLUME</div>
+        <div class="vol"><input type="range" min="0" max="100" id="musicVol"><span id="musicVal"></span><button class="btn small mute" id="musicMute">MUTE</button></div>
+      </div>
+      <div class="set-row">
+        <div class="set-label">SOUND EFFECTS VOLUME</div>
+        <div class="vol"><input type="range" min="0" max="100" id="sfxVol"><span id="sfxVal"></span><button class="btn small mute" id="sfxMute">MUTE</button></div>
+      </div>
+      <div class="set-row">
+        <div class="set-label">TOUCH CONTROLS</div>
+        <div class="seg" id="touchSeg">
+          <button data-touch="auto">AUTO</button><button data-touch="on">ON</button><button data-touch="off">OFF</button>
+        </div>
+        <div class="set-hint" id="touchHint"></div>
+      </div>
+      <div class="set-hint" id="saveHint"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ROUND FLOW ============ -->
+<section id="screen-intro" class="screen pass">
+  <div class="intro-text">
+    <div class="intro-tag">OPERATION <span id="introOp"></span></div>
+    <div class="intro-title">IRONCLAD BASE</div>
+    <div class="intro-sub" id="introSub"></div>
+  </div>
+  <div class="skip-hint">Click to skip</div>
+</section>
+
+<section id="screen-roleselect" class="screen dim">
+  <div class="rs-wrap">
+    <div class="rs-title">CHOOSE YOUR ROLE</div>
+    <div class="rs-sub">Special ability unlocked. The other roles are assigned randomly to the bots.</div>
+    <div class="rs-cards" id="rsCards"></div>
+  </div>
+</section>
+
+<section id="screen-reveal" class="screen dim">
+  <div class="reveal-wrap">
+    <div class="reveal-kicker">YOUR CLASSIFIED ROLE</div>
+    <canvas id="revealPortrait" width="180" height="180"></canvas>
+    <div class="reveal-role" id="revealRole"></div>
+    <div class="reveal-goal" id="revealGoal"></div>
+    <div class="reveal-keys" id="revealKeys"></div>
+    <div class="reveal-extra" id="revealExtra"></div>
+    <div class="skip-hint static">Click or press Space to begin</div>
+  </div>
+</section>
+
+<!-- ============ HUD ============ -->
+<section id="hud" class="screen pass">
+  <div class="hud-left">
+    <div class="hud-role" id="hudRole"></div>
+    <div class="hud-card" id="hudWeapon"></div>
+    <div class="hud-card intel" id="hudIntel"></div>
+  </div>
+  <div class="hud-center">
+    <div class="hud-chip timer-chip-hud" id="hudTimerChip"><span>TIME LEFT</span><b id="hudTimer">5:00</b></div>
+    <div class="hud-chip"><span>ACTIVE</span><b id="hudAlive">10/10</b></div>
+    <div class="hud-chip"><span>MEETINGS</span><b id="hudMeetings">2</b></div>
+    <div class="hud-chip"><span>SPEED</span><b id="hudSpeed">100</b></div>
+  </div>
+  <button class="pause-btn" id="btnPause" title="Pause (Esc)">&#10074;&#10074;</button>
+  <div class="hud-warn" id="hudWarn"></div>
+  <div class="hud-hint" id="hudHint"></div>
+</section>
+
+<!-- Touch controls: shown automatically on touchscreens -->
+<section id="touchUI" class="screen">
+  <div class="joy" id="joy" aria-label="Movement joystick"><div class="joy-base"><div class="joy-knob" id="joyKnob"></div></div></div>
+  <div class="t-side">
+    <button class="tbtn t-meet" id="tMeet">MEETING</button>
+    <button class="tbtn t-intel" id="tRevM">SHOW<br>MURDERER</button>
+    <button class="tbtn t-intel" id="tRevV">SHOW<br>ROLES</button>
+  </div>
+  <div class="t-cluster">
+    <div class="t-small" id="tSmall">
+      <button class="tbtn" data-code="Digit1" id="tDisg">DISGUISE</button>
+      <button class="tbtn" data-code="Digit2" id="tGun">GUN</button>
+      <button class="tbtn" data-code="Digit3" id="tKnife">KNIFE</button>
+      <button class="tbtn" data-code="Digit4" id="tBomb">BOMBS</button>
+      <button class="tbtn t-hot" data-code="KeyF" id="tPlant">PLANT<br>BOMB</button>
+      <button class="tbtn" data-code="KeyE" id="tStab">QUICK<br>STAB</button>
+      <button class="tbtn" data-code="KeyQ" id="tShot">QUICK<br>SHOT</button>
+      <button class="tbtn" data-code="KeyR" id="tReload">RELOAD</button>
+      <button class="tbtn t-heal" data-code="KeyH" id="tHeal">MEDKIT</button>
+    </div>
+    <button class="tbtn t-attack" data-code="Space" id="tAttack">ATTACK</button>
+  </div>
+</section>
+<div id="rotateHint">Turn your device sideways for the best view</div>
+
+<section id="screen-heal" class="screen dim-light">
+  <div class="modal heal-modal">
+    <div class="modal-head"><h2>&#10010; FIELD MEDKIT</h2><div class="heal-left" id="healLeft"></div></div>
+    <div class="heal-list" id="healList"></div>
+    <div class="modal-foot">
+      <span class="heal-msg" id="healMsg"></span>
+      <button class="btn" id="healClose">CLOSE [H]</button>
+      <button class="btn primary" id="healConfirm" disabled>CONFIRM REVIVE</button>
+    </div>
+  </div>
+</section>
+
+<section id="screen-meeting" class="screen dim">
+  <div class="modal meeting-modal">
+    <div class="meeting-head">
+      <div><h2>&#9888; EMERGENCY MEETING</h2><div class="m-sub" id="mSub"></div></div>
+      <div class="m-timer"><div class="m-timer-num" id="mTimer">20</div><div class="m-timer-lbl">SECONDS</div></div>
+    </div>
+    <div class="meeting-main">
+      <div class="cand-grid" id="mGrid"></div>
+      <div class="comms"><div class="comms-title">COMMS LOG</div><div class="comms-log" id="mLog"></div></div>
+    </div>
+    <div class="meeting-foot">
+      <span class="m-status" id="mStatus"></span>
+      <button class="btn" id="mSkip">SKIP VOTE</button>
+      <button class="btn primary" id="mSubmit" disabled>SUBMIT VOTE</button>
+    </div>
+    <div class="m-result hidden" id="mResult"></div>
+  </div>
+</section>
+
+<section id="screen-pause" class="screen dim">
+  <div class="modal pause-modal">
+    <h2>PAUSED</h2>
+    <p class="muted">The round is frozen. All timers are stopped.</p>
+    <div class="pause-btns" id="pauseMain">
+      <button class="btn big primary" id="btnResume">RESUME</button>
+      <button class="btn big" id="btnQuit">MAIN MENU</button>
+    </div>
+    <div class="pause-btns hidden" id="pauseConfirm">
+      <p class="warn-text">Abandon this match? You will not earn any reward.</p>
+      <button class="btn big danger" id="btnQuitYes">ABANDON MATCH</button>
+      <button class="btn big" id="btnQuitNo">KEEP PLAYING</button>
+    </div>
+  </div>
+</section>
+
+<section id="screen-spectator" class="screen pass">
+  <div class="spec-top">
+    <div class="spec-title"><span class="rec"></span> SURVEILLANCE NETWORK <span class="spec-dim">// OPERATIVE STATUS: <b class="c-red">KIA</b></span></div>
+    <div class="spec-info" id="specInfo"></div>
+    <button class="btn spec-btn" id="btnSkip">SKIP TO RESULTS &#9193;</button>
+  </div>
+  <div class="spec-foot" id="specFoot">Click a feed to enlarge it. The round continues without you.</div>
+  <div class="spec-skipping hidden" id="specSkipping">
+    <div class="sk-title">FAST-FORWARDING REMAINING ENGAGEMENT</div>
+    <div class="sk-bar"><div class="sk-fill"></div></div>
+    <div class="sk-time" id="skTime"></div>
+    <div class="sk-note">Final results appear only when the round actually ends.</div>
+  </div>
+</section>
+
+<section id="screen-victory" class="screen dim">
+  <div class="victory-wrap">
+    <div class="victory-rays"></div>
+    <div class="victory-text" id="victoryText"></div>
+    <div class="victory-sub" id="victorySub"></div>
+  </div>
+</section>
+
+<section id="screen-results" class="screen dim">
+  <div class="modal results-modal">
+    <div class="res-head">
+      <div><h2 id="resWinner"></h2><div class="m-sub" id="resMeta"></div></div>
+      <div class="res-reward"><div class="rr-label">CASH EARNED</div><div class="rr-amount" id="resCash"></div><div class="rr-break" id="resBreak"></div><div class="rr-bal" id="resBal"></div></div>
+    </div>
+    <div class="res-table-wrap"><table class="res-table" id="resTable"></table></div>
+    <div class="modal-foot">
+      <button class="btn big" id="btnResMenu">MAIN MENU</button>
+      <button class="btn big primary" id="btnResAgain">PLAY AGAIN &#9658;</button>
+    </div>
+  </div>
+</section>
+
+<div id="toasts"></div>
+<div id="banner"></div>
+
+<script src="js/util.js"></script>
+<script src="js/data.js"></script>
+<script src="js/save.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/map.js"></script>
+<script src="js/entities.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/game.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

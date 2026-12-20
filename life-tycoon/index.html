@@ -1,0 +1,1120 @@
+<title>Life Tycoon</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: a life-management console. Sticky "wallet" header (money + age ring + tabs), one content column of cards below. */
+:root {
+  --bg: #EDF1EA;
+  --surface: #FFFFFF;
+  --surface-2: #F4F7F1;
+  --ink: #14201A;
+  --muted: #5B6A60;
+  --line: #D8E0D5;
+  --money: #15804A;
+  --money-soft: #DCF0E2;
+  --gold: #B87A00;
+  --gold-soft: #FBEFD2;
+  --danger: #C0392B;
+  --danger-soft: #FBE2DD;
+  --warn: #C07A00;
+  --info: #2D5BCB;
+  --info-soft: #E0E8FA;
+  --overlay: rgb(10 20 14 / .45);
+  --shadow: 0 1px 2px rgb(20 40 28 / .06), 0 8px 24px rgb(20 40 28 / .07);
+  --f-display: "Bricolage Grotesque", "Figtree", system-ui, sans-serif;
+  --f-body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --r: 16px;
+  --r-sm: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0D1310; --surface: #151E19; --surface-2: #1B2620; --ink: #E7EFE9; --muted: #92A498; --line: #29372F;
+    --money: #3DD68C; --money-soft: #173826; --gold: #F0B43A; --gold-soft: #3A2D0F; --danger: #FF7B66; --danger-soft: #3E1D17;
+    --warn: #F0B43A; --info: #88A8FF; --info-soft: #1C2646; --overlay: rgb(0 0 0 / .6);
+    --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 8px 24px rgb(0 0 0 / .25);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0D1310; --surface: #151E19; --surface-2: #1B2620; --ink: #E7EFE9; --muted: #92A498; --line: #29372F;
+  --money: #3DD68C; --money-soft: #173826; --gold: #F0B43A; --gold-soft: #3A2D0F; --danger: #FF7B66; --danger-soft: #3E1D17;
+  --warn: #F0B43A; --info: #88A8FF; --info-soft: #1C2646; --overlay: rgb(0 0 0 / .6);
+  --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 8px 24px rgb(0 0 0 / .25);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ---------- Header ---------- */
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.wrap { max-width: 1080px; margin: 0 auto; padding-inline: 16px; }
+.top-in { display: flex; align-items: center; gap: 20px; padding-block: 14px 10px; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.lbbtn { width: 44px; height: 44px; border-radius: 12px; border: 0; background: var(--gold-soft); font-size: 22px; cursor: pointer; flex: none; display: grid; place-items: center; transition: transform .08s; }
+.lbbtn:hover { transform: translateY(-1px); }
+.seg { display: flex; gap: 4px; padding: 4px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 12px; }
+.seg button { flex: 1; border: 0; background: transparent; border-radius: 9px; padding: 8px; font-weight: 800; cursor: pointer; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+.lb { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.lb li { display: grid; grid-template-columns: 36px 1fr auto; gap: 10px; align-items: start; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); min-width: 0; }
+.lb li.me { border-color: var(--money); background: var(--money-soft); }
+.lb .rk { font-weight: 800; text-align: center; font-size: 18px; font-variant-numeric: tabular-nums; }
+.lb .who { min-width: 0; }
+.lb .who b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lbd { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.lbd .chip { font-size: 11px; padding: 2px 7px; background: var(--surface); }
+.lb .sc small { display: block; font-family: var(--f-body); font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); text-align: right; }
+.lb .sc { text-align: right; align-self: start; }
+.lb .sc { font-family: var(--f-display); font-weight: 800; color: var(--money); font-variant-numeric: tabular-nums; }
+.finalscore { font-family: var(--f-display); font-weight: 800; font-size: 44px; color: var(--money); line-height: 1; font-variant-numeric: tabular-nums; }
+.logo { width: 40px; height: 40px; border-radius: 12px; background: var(--ink); color: var(--bg); display: grid; place-items: center; font-family: var(--f-display); font-weight: 800; font-size: 17px; letter-spacing: -.02em; flex: none; }
+.brand b { font-family: var(--f-display); font-weight: 800; font-size: 19px; letter-spacing: -.01em; display: block; line-height: 1.1; }
+.brand small { color: var(--muted); font-size: 12px; font-weight: 600; }
+.wallet { position: relative; margin-left: auto; text-align: right; min-width: 0; }
+.wallet .lbl { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.money { font-family: var(--f-display); font-weight: 800; font-size: clamp(28px, 5vw, 40px); line-height: 1; color: var(--money); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.rate { font-size: 13px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 3px; }
+.rate b { color: var(--money); }
+.float { position: absolute; right: calc(100% + 12px); top: 18px; font-weight: 800; font-size: 14px; color: var(--money); pointer-events: none; animation: rise 1.3s ease-out forwards; white-space: nowrap; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } 20% { opacity: 1; } to { opacity: 0; transform: translateY(-14px); } }
+.agebox { display: flex; align-items: center; gap: 10px; flex: none; }
+.ring { --p: 0; width: 64px; height: 64px; border-radius: 50%; background: conic-gradient(var(--money) calc(var(--p) * 1turn), var(--line) 0); display: grid; place-items: center; }
+.ring-in { width: 52px; height: 52px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; align-content: center; line-height: 1; }
+.ring-in small { font-size: 9px; font-weight: 800; letter-spacing: .12em; color: var(--muted); }
+.ring-in b { font-family: var(--f-display); font-weight: 800; font-size: 22px; }
+.agemeta { display: grid; line-height: 1.2; }
+.agemeta span { font-size: 11px; color: var(--muted); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.agemeta b { font-size: 17px; font-variant-numeric: tabular-nums; }
+.agecol { display: grid; gap: 6px; justify-items: start; }
+.fastbtn { border: 0; border-radius: 99px; padding: 6px 12px; font-size: 13px; font-weight: 800; cursor: pointer; background: var(--gold-soft); color: var(--gold); white-space: nowrap; font-variant-numeric: tabular-nums; min-width: 112px; transition: transform .08s; }
+.fastbtn:hover:not(:disabled) { transform: translateY(-1px); }
+.fastbtn:active:not(:disabled) { transform: translateY(1px); }
+.fastbtn:disabled { cursor: not-allowed; background: var(--surface-2); color: var(--muted); }
+.agebtns { display: flex; gap: 6px; }
+.pausebtn { border: 1px solid var(--line); border-radius: 99px; width: 34px; height: 32px; display: grid; place-items: center; font-size: 14px; cursor: pointer; background: var(--surface); color: var(--ink); flex: none; }
+.pausebtn[aria-pressed="true"] { background: var(--info-soft); color: var(--info); border-color: transparent; }
+.ring.paused { filter: grayscale(1); opacity: .6; }
+.pausebar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; padding: 10px 14px; border-radius: 12px; background: var(--info-soft); color: var(--info); font-weight: 700; }
+.pausebar span { flex: 1; min-width: 0; }
+.pausebar .btn { padding: 8px 14px; background: var(--info); color: var(--surface); }
+.tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding-block: 0 10px; }
+.tab { border: 1px solid transparent; background: transparent; border-radius: 12px; padding: 9px 6px; display: flex; align-items: center; justify-content: center; gap: 7px; font-weight: 700; font-size: 14px; color: var(--muted); cursor: pointer; transition: background .15s, color .15s; position: relative; min-width: 0; }
+.tab:hover { background: var(--surface-2); color: var(--ink); }
+.tab[aria-selected="true"] { background: var(--surface); color: var(--ink); border-color: var(--line); box-shadow: var(--shadow); }
+.tab .ti { font-size: 18px; }
+.tab .badge { font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--line); color: var(--muted); font-variant-numeric: tabular-nums; }
+.tab .badge.lock { background: var(--gold-soft); border-color: transparent; color: var(--gold); }
+:focus-visible { outline: 3px solid var(--info); outline-offset: 2px; }
+
+/* ---------- Content ---------- */
+main { padding-block: 22px 60px; display: grid; gap: 18px; }
+.view { display: grid; gap: 18px; animation: fadein .25s ease-out; }
+@keyframes fadein { from { opacity: .4; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+h2 { font-family: var(--f-display); font-weight: 800; font-size: 26px; letter-spacing: -.015em; margin: 0; text-wrap: balance; line-height: 1.15; }
+h3 { font-family: var(--f-display); font-weight: 700; font-size: 18px; margin: 0; letter-spacing: -.005em; }
+.eyebrow { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.sub { color: var(--muted); margin: 4px 0 0; }
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; box-shadow: var(--shadow); min-width: 0; }
+.panel > h3 { margin-bottom: 12px; }
+.grid2 { display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; min-width: 0; }
+.stat .v { font-family: var(--f-display); font-weight: 800; font-size: 24px; letter-spacing: -.01em; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.stat .v.g { color: var(--money); }
+.stat .s { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+.row { display: flex; align-items: center; gap: 12px; padding-block: 10px; border-top: 1px solid var(--line); min-width: 0; }
+.row:first-of-type { border-top: 0; padding-top: 0; }
+.row .ic { width: 42px; height: 42px; border-radius: 12px; background: var(--surface-2); display: grid; place-items: center; font-size: 22px; flex: none; }
+.row .tx { min-width: 0; flex: 1; }
+.row .tx b { display: block; }
+.row .tx span { color: var(--muted); font-size: 13px; }
+.row .rv { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rv.g { color: var(--money); }
+
+.chip { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 99px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.chip.good { background: var(--money-soft); color: var(--money); border-color: transparent; }
+.chip.bad { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+.chip.gold { background: var(--gold-soft); color: var(--gold); border-color: transparent; }
+.chip.info { background: var(--info-soft); color: var(--info); border-color: transparent; }
+.stars { color: var(--gold); letter-spacing: 1px; font-size: 13px; }
+.stars i { font-style: normal; color: var(--line); }
+
+.bar { height: 10px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--line); overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 0; background: var(--money); border-radius: inherit; transition: width .3s linear; }
+.bar.gold > i { background: var(--gold); }
+.bar.info > i { background: var(--info); }
+.bar.warn > i { background: var(--warn); }
+.bar.bad > i { background: var(--danger); }
+
+.btn { border: 0; border-radius: 12px; padding: 11px 16px; font-weight: 800; font-size: 14px; cursor: pointer; background: var(--ink); color: var(--bg); transition: transform .08s, opacity .15s, background .15s; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.btn:hover:not(:disabled) { transform: translateY(-1px); }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn.money { background: var(--money); color: var(--surface); }
+.btn.ghost { background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); }
+.btn.danger { background: var(--danger-soft); color: var(--danger); }
+.btn.big { padding: 14px 20px; font-size: 15px; }
+.btn:disabled { cursor: not-allowed; background: var(--surface-2); color: var(--muted); border: 1px dashed var(--line); }
+.btn.wide { width: 100%; }
+
+/* Shop */
+.shop { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; display: grid; grid-template-rows: auto auto 1fr auto; gap: 10px; min-width: 0; transition: transform .15s, box-shadow .15s; }
+.card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.card.current { border: 2px solid var(--money); padding: 15px; }
+.card .art { height: 92px; border-radius: 12px; background: var(--surface-2); display: grid; place-items: center; font-size: 50px; position: relative; }
+.card .art .tag { position: absolute; top: 8px; left: 8px; }
+.card .nm { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.card .nm b { font-family: var(--f-display); font-weight: 700; font-size: 17px; line-height: 1.2; }
+.card .ds { color: var(--muted); font-size: 13px; }
+.card .meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.card .price { font-family: var(--f-display); font-weight: 800; font-size: 20px; font-variant-numeric: tabular-nums; }
+
+/* Locked */
+.locked { text-align: center; padding: 34px 18px; display: grid; justify-items: center; gap: 8px; }
+.locked .big { font-size: 54px; line-height: 1; }
+.locked h2 { font-size: 30px; }
+.lockpill { display: inline-flex; gap: 8px; align-items: center; background: var(--gold-soft); color: var(--gold); font-weight: 800; padding: 8px 14px; border-radius: 99px; }
+.preview { opacity: .5; filter: grayscale(.6); pointer-events: none; }
+
+/* Jobs */
+.slots { display: flex; gap: 8px; }
+.slot { width: 42px; height: 42px; border-radius: 12px; border: 2px dashed var(--line); display: grid; place-items: center; font-size: 20px; }
+.slot.on { border: 2px solid var(--money); background: var(--money-soft); }
+.cdbox { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); font-weight: 700; }
+.cdbox.ready { background: var(--money-soft); color: var(--money); border-color: transparent; }
+.cdbox.wait { background: var(--gold-soft); color: var(--gold); border-color: transparent; }
+.cdbox b { font-variant-numeric: tabular-nums; font-size: 18px; }
+.limit { display: flex; gap: 12px; align-items: center; padding: 14px; border-radius: 12px; background: var(--danger-soft); color: var(--danger); font-weight: 700; }
+.limit span { display: block; font-weight: 500; font-size: 13px; }
+.ajobs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.ajob { border: 1px solid var(--line); border-radius: var(--r); padding: 16px; display: grid; gap: 10px; background: var(--surface-2); min-width: 0; }
+.ajob .top2 { display: flex; align-items: center; gap: 10px; }
+.ajob .top2 .ic { font-size: 28px; }
+.ajob .top2 b { font-family: var(--f-display); font-size: 17px; display: block; line-height: 1.15; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13px; }
+.kv dt { color: var(--muted); font-weight: 600; }
+.kv dd { margin: 0; text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
+.joblist .row .btn { padding: 9px 13px; font-size: 13px; }
+.row.dim .ic, .row.dim .tx { opacity: .55; }
+.empty { border: 2px dashed var(--line); border-radius: var(--r); padding: 22px; text-align: center; color: var(--muted); font-weight: 600; }
+
+/* Kids */
+.kids { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+.kid { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; display: grid; gap: 10px; min-width: 0; }
+.kid .top2 { display: flex; align-items: center; gap: 12px; }
+.kid .face { width: 52px; height: 52px; border-radius: 50%; background: var(--surface-2); display: grid; place-items: center; font-size: 30px; flex: none; }
+.kid b { font-family: var(--f-display); font-size: 18px; display: block; line-height: 1.15; }
+.hapline { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: var(--muted); }
+.hapline b { font-family: var(--f-body); font-size: 13px; color: var(--ink); display: inline; font-variant-numeric: tabular-nums; }
+.lifestyle { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Milestones */
+.miles { display: grid; gap: 0; }
+.mile { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 12px; padding-block: 9px; position: relative; }
+.mile .dot { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 16px; background: var(--surface-2); border: 1px solid var(--line); position: relative; z-index: 1; }
+.mile.done .dot { background: var(--money-soft); border-color: transparent; }
+.mile:not(:last-child)::after { content: ""; position: absolute; left: 16px; top: 38px; bottom: -12px; width: 2px; background: var(--line); }
+.mile .tx b { display: block; font-size: 14px; }
+.mile .tx span { font-size: 12px; color: var(--muted); font-weight: 600; }
+.mile .when { font-size: 12px; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
+.mile.done .when { color: var(--money); }
+
+.goal { display: grid; gap: 10px; background: var(--ink); color: var(--bg); border-radius: var(--r); padding: 18px; }
+.goal .eyebrow { color: color-mix(in srgb, var(--bg) 70%, transparent); }
+.goal .gl { display: flex; align-items: center; gap: 14px; }
+.goal .gl .ic { font-size: 38px; }
+.goal .gl b { font-family: var(--f-display); font-size: 20px; display: block; }
+.goal .gl span { font-size: 13px; opacity: .75; font-variant-numeric: tabular-nums; }
+.goal .bar { background: color-mix(in srgb, var(--bg) 18%, transparent); border-color: transparent; }
+.goal .bar > i { background: var(--money); }
+.foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; color: var(--muted); font-size: 13px; }
+
+/* Modal */
+.modal { position: fixed; inset: 0; z-index: 50; background: var(--overlay); display: grid; place-items: center; padding: 16px; animation: fade .15s ease-out; }
+@keyframes fade { from { opacity: 0; } }
+.dialog { background: var(--surface); color: var(--ink); border-radius: 20px; width: min(480px, 100%); max-height: calc(100% - 20px); overflow: auto; padding: 22px; box-shadow: 0 20px 60px rgb(0 0 0 / .3); animation: pop .2s cubic-bezier(.2,1.4,.4,1); }
+@keyframes pop { from { transform: scale(.94); opacity: 0; } }
+.dialog .dh { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
+.dialog .dh .ic { font-size: 40px; line-height: 1; }
+.dialog h2 { font-size: 22px; }
+.dialog p { margin: 6px 0; color: var(--muted); }
+.dialog .acts { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
+.dialog input[type=text] { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font: inherit; font-weight: 600; margin-top: 8px; }
+.q-prog { display: flex; gap: 6px; margin-bottom: 14px; }
+.q-prog i { flex: 1; height: 6px; border-radius: 99px; background: var(--line); }
+.q-prog i.ok { background: var(--money); }
+.q-prog i.no { background: var(--danger); }
+.q-prog i.cur { background: var(--info); }
+.q-text { font-family: var(--f-display); font-weight: 700; font-size: 20px; line-height: 1.3; margin: 4px 0 14px; text-wrap: balance; }
+.opts { display: grid; gap: 8px; }
+.opt { display: flex; gap: 12px; align-items: center; text-align: left; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); cursor: pointer; font-weight: 600; transition: border-color .12s, background .12s; }
+.opt:hover:not(:disabled) { border-color: var(--info); }
+.opt .l { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line); font-weight: 800; flex: none; }
+.opt.right { background: var(--money-soft); border-color: var(--money); color: var(--money); }
+.opt.wrong { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+.opt:disabled { cursor: default; }
+.result { text-align: center; display: grid; gap: 6px; justify-items: center; }
+.result .big { font-size: 56px; line-height: 1; }
+.confetti { position: fixed; top: -10px; width: 9px; height: 14px; z-index: 60; pointer-events: none; animation: drop 1.8s ease-in forwards; }
+@keyframes drop { to { transform: translateY(105vh) rotate(720deg); opacity: .8; } }
+
+/* Toasts */
+.toasts { position: fixed; left: 16px; right: 16px; top: calc(12px + env(safe-area-inset-top, 0px)); z-index: 70; display: grid; gap: 8px; justify-items: center; pointer-events: none; }
+.toast { background: var(--ink); color: var(--bg); padding: 11px 16px; border-radius: 12px; font-weight: 700; font-size: 14px; box-shadow: 0 10px 30px rgb(0 0 0 / .2); animation: tin .25s ease-out; max-width: 340px; }
+.toast.out { animation: tout .3s ease-in forwards; }
+@keyframes tin { from { transform: translateY(-12px); opacity: 0; } }
+@keyframes tout { to { transform: translateY(-8px); opacity: 0; } }
+
+@media (max-width: 820px) {
+  .grid2 { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 600px) {
+  .brand { display: none; }
+  .wallet { margin-left: 0; text-align: left; flex: 1; }
+  .float { right: 0; }
+  .top-in { padding-block: 10px 8px; gap: 12px; }
+  .agemeta { display: none; }
+  .agebox { gap: 8px; }
+  .fastbtn { min-width: 0; padding: 8px 10px; }
+  .fastbtn .fl { display: none; }
+  .money { font-size: 26px; }
+  .ring { width: 58px; height: 58px; }
+  .ring-in { width: 47px; height: 47px; }
+  .tab { flex-direction: column; gap: 1px; font-size: 11px; padding: 6px 2px; }
+  .tab .badge { position: absolute; top: 1px; right: 2px; font-size: 9px; padding: 0 5px; }
+  .tab .ti { font-size: 20px; }
+  h2 { font-size: 22px; }
+  .stat .v { font-size: 20px; }
+  .toasts { justify-items: stretch; }
+  .toast { max-width: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
+  .float, .confetti { display: none; }
+}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="top-in">
+      <button class="lbbtn" data-act="board" aria-label="Leaderboard" title="Leaderboard">🏆</button>
+      <div class="brand"><span class="logo">LT</span><div><b id="pname">Life Tycoon</b><small id="stage">Teenager</small></div></div>
+      <div class="wallet" id="wallet">
+        <div class="lbl">Money</div>
+        <div class="money" id="money">$1,500</div>
+        <div class="rate" id="rate"><b>+$0/sec</b></div>
+      </div>
+      <div class="agebox" title="Every 60 seconds you get one year older">
+        <div class="ring" id="ring"><div class="ring-in"><small>AGE</small><b id="age">15</b></div></div>
+        <div class="agecol">
+          <div class="agemeta"><span>Next birthday</span><b id="bday">1:00</b></div>
+          <div class="agebtns">
+            <button class="fastbtn" id="fastbtn" data-act="older" title="Skip ahead one year. 15 second cooldown.">⚡ Get older</button>
+            <button class="pausebtn" id="pausebtn" data-act="pause" aria-pressed="false" title="Pause the game" aria-label="Pause the game">⏸</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Life sections"></nav>
+    <div class="pausebar" id="pausebar" hidden><span>⏸ Game paused. You won't age or earn money until you resume.</span><button class="btn" data-act="pause">▶ Resume</button></div>
+  </div>
+</header>
+
+<main class="wrap" id="main"></main>
+<div id="modal" class="modal" hidden></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* ================= DATA ================= */
+const YEAR_SECONDS = 60;
+const MAX_JOBS = 3;
+const QUIZ_COOLDOWN = 20; // seconds after failing; passing gives half
+const RAISE_SECONDS = 45;
+const MAX_LEVEL = 10;
+const NO_CAR_HAPPINESS = -12;
+const START = { age: 15, money: 1500 };
+
+const JOBS = [
+  { id: 'fastfood', name: 'Fast Food Worker', icon: '🍔', pay: 5, age: 17, q: [
+    ['What should you do when a customer places an order?', ['Take their order', 'Ignore them', 'Leave the restaurant', 'Close the restaurant']],
+    ['A burger falls on the floor. What do you do?', ['Throw it away and make a new one', 'Serve it anyway', 'Put it back on the grill', 'Hide it under the fries']],
+    ['The fryer timer beeps. What does that mean?', ['The fries are done', 'Your shift is over', 'Time for a nap', 'The restaurant is on fire']] ] },
+  { id: 'store', name: 'Store Clerk', icon: '🛒', pay: 8, age: 17, q: [
+    ['A customer asks where the milk is. What do you do?', ['Show them the dairy aisle', 'Shrug', 'Tell them to leave', 'Sell them juice instead']],
+    ['You notice an empty shelf. What do you do?', ['Restock it', 'Sit on it', 'Cover it with a sheet', 'Paint it']],
+    ['A customer pays $10 for a $7 item. How much change do they get?', ['$3', '$7', '$17', '$0']] ] },
+  { id: 'delivery', name: 'Delivery Driver', icon: '📦', pay: 15, age: 18, car: true, q: [
+    ['A package is marked FRAGILE. How do you handle it?', ['Carefully', 'Throw it', 'Kick it', 'Stand on it']],
+    ['Nobody answers the door. What do you do?', ['Follow the delivery instructions', 'Keep the package', 'Open it', 'Throw it on the roof']],
+    ['What do you need before starting a route?', ['A planned route and a fueled car', 'A costume', 'A long nap', 'Nothing at all']] ] },
+  { id: 'taxi', name: 'Taxi Driver', icon: '🚕', pay: 25, age: 19, car: true, q: [
+    ['A red traffic light means…', ['Stop', 'Speed up', 'Honk twice', 'Turn off the engine']],
+    ['A passenger gives you an address. What do you do?', ['Drive them there', 'Drive somewhere else', 'Ask them to walk', 'Refuse the ride']],
+    ['When should you wear a seatbelt?', ['Every time you drive', 'Only on highways', 'Never', 'Only when it rains']] ] },
+  { id: 'chef', name: 'Chef', icon: '🧑‍🍳', pay: 45, age: 20, q: [
+    ['How should raw chicken be cooked?', ['Fully cooked through', 'Rare', 'Still frozen', 'Not at all']],
+    ['What do you do before handling food?', ['Wash your hands', 'Check your phone', 'Pet the kitchen cat', 'Nothing']],
+    ['Which tool do you use to chop vegetables?', ['A knife', 'A spoon', 'A whisk', 'A ladle']] ] },
+  { id: 'teacher', name: 'Teacher', icon: '👩‍🏫', pay: 70, age: 22, q: [
+    ['A student is confused about homework. What do you do?', ['Explain it again patiently', 'Send them home', 'Laugh at them', 'Ignore them']],
+    ['What is 7 × 8?', ['56', '54', '64', '48']],
+    ['What should every good lesson have?', ['A clear goal', 'No plan at all', 'Only cartoons', 'A pop quiz every minute']] ] },
+  { id: 'dev', name: 'Software Developer', icon: '💻', pay: 120, age: 23, q: [
+    ['What is a "bug" in software?', ['An error in the code', 'A pet insect', 'A new feature', 'A type of keyboard']],
+    ['Before shipping new code, you should…', ['Test it', 'Delete it', 'Print it out', 'Hide it']],
+    ['What is HTML used to build?', ['Web pages', 'Cars', 'Sandwiches', 'Bridges']] ] },
+  { id: 'lawyer', name: 'Lawyer', icon: '⚖️', pay: 300, age: 26, q: [
+    ['What does a lawyer do in court?', ['Represents a client', 'Sells popcorn', 'Referees the game', 'Serves lunch']],
+    ['Conversations with your client are…', ['Confidential', 'Posted online', 'Shared with the other side', 'Sold to reporters']],
+    ['What is a contract?', ['A binding agreement', 'A kind of hat', 'A board game', 'A recipe']] ] },
+  { id: 'doctor', name: 'Doctor', icon: '🩺', pay: 600, age: 29, q: [
+    ['What does a stethoscope listen to?', ['Heartbeat and breathing', 'Music', 'The radio', 'Traffic']],
+    ['A normal human body temperature is about…', ['37°C / 98.6°F', '50°C / 122°F', '20°C / 68°F', '0°C / 32°F']],
+    ['Before surgery you must…', ['Sterilize your hands and tools', 'Eat a big lunch', 'Skip the checklist', 'Turn off the lights']] ] },
+  { id: 'pilot', name: 'Airline Pilot', icon: '✈️', pay: 1200, age: 32, q: [
+    ['What does a pilot do before takeoff?', ['Runs the pre-flight checklist', 'Takes a nap', 'Opens the doors', 'Turns off the radio']],
+    ['Who clears a plane for takeoff?', ['Air traffic control', 'The passengers', 'The snack cart', 'Nobody']],
+    ['Turbulence is…', ['Bumpy air', 'A broken engine', 'An in-flight meal', 'A type of cloud city']] ] },
+  { id: 'ceo', name: 'CEO', icon: '🏢', pay: 4000, age: 38, q: [
+    ['A CEO is responsible for…', ['Leading the whole company', 'Only cleaning windows', 'Only making coffee', 'Nothing']],
+    ['Profit equals…', ['Revenue minus costs', 'Costs minus revenue', 'Number of employees', 'Size of the office']],
+    ['A good leader…', ['Listens to their team', 'Ignores all feedback', 'Blames everyone else', 'Never shows up']] ] },
+  { id: 'astronaut', name: 'Astronaut', icon: '🚀', pay: 15000, age: 44, q: [
+    ['What do astronauts need to breathe on a spacewalk?', ['A spacesuit with oxygen', 'Nothing', 'A snorkel', 'An umbrella']],
+    ['What is the International Space Station?', ['A lab orbiting Earth', 'A train station', 'A moon base', 'A TV channel']],
+    ['In orbit, gravity makes you feel…', ['Weightless, like floating', 'Twice as heavy', 'Exactly the same', 'Upside down only']] ] },
+  { id: 'star', name: 'Movie Star', icon: '🎬', pay: 50000, age: 50, q: [
+    ['What does the director mean by "Action!"?', ['Start performing', 'Go home', 'Lunch break', 'Turn off the cameras']],
+    ['What is a script?', ['The written lines of the film', 'A camera lens', 'A costume', 'A ticket']],
+    ['Before filming a scene you should…', ['Learn your lines', 'Delete the script', 'Leave the set', 'Eat the props']] ] },
+  { id: 'spacetycoon', name: 'Space Tycoon', icon: '🌌', pay: 200000, age: 58, q: [
+    ['What makes a rocket "reusable"?', ['It can land and fly again', 'It is painted twice', 'It has no engine', 'It is made of paper']],
+    ['What do investors expect from a company?', ['A return on their money', 'Free snacks', 'Nothing, ever', 'To lose money']],
+    ['Which planet is known as the Red Planet?', ['Mars', 'Venus', 'Jupiter', 'Saturn']] ] },
+];
+
+const HOUSES = [
+  { id: 'room', name: "Parents' Spare Room", icon: '🛏️', price: 0, tier: 1, hap: -20, desc: 'Free rent and a curfew.' },
+  { id: 'studio', name: 'Studio Apartment', icon: '🚪', price: 1200, tier: 1, hap: -10, desc: 'One room, a hot plate, and your own key.' },
+  { id: 'city', name: 'City Apartment', icon: '🏢', price: 12000, tier: 2, hap: 0, desc: 'Two bedrooms and a view of the building next door.' },
+  { id: 'suburb', name: 'Suburban House', icon: '🏡', price: 90000, tier: 3, hap: 10, desc: 'A yard, a garage, and quiet streets.' },
+  { id: 'family', name: 'Family Home', icon: '🏘️', price: 400000, tier: 3, hap: 18, desc: 'Room for everyone, plus a treehouse.' },
+  { id: 'town', name: 'Luxury Townhouse', icon: '🏛️', price: 1.5e6, tier: 4, hap: 26, desc: 'Four floors downtown with a rooftop deck.' },
+  { id: 'mansion', name: 'Hilltop Mansion', icon: '🏰', price: 12e6, tier: 5, hap: 35, desc: 'Pool, home cinema, and a very long driveway.' },
+  { id: 'island', name: 'Private Island', icon: '🏝️', price: 150e6, tier: 5, hap: 42, desc: 'Your own beach, dock, and airstrip.' },
+  { id: 'orbit', name: 'Orbital Penthouse', icon: '🛰️', price: 2.5e9, tier: 6, hap: 50, desc: 'Earthrise every 90 minutes.' },
+];
+
+const CARS = [
+  { id: 'hatch', name: 'Used Hatchback', icon: '🚗', price: 2000, tier: 1, hap: -5, desc: '180,000 miles and a tape deck.' },
+  { id: 'sedan', name: 'Family Sedan', icon: '🚙', price: 15000, tier: 2, hap: 4, desc: 'Reliable, roomy, and very beige.' },
+  { id: 'truck', name: 'Pickup Truck', icon: '🛻', price: 55000, tier: 2, hap: 8, desc: 'Hauls furniture, bikes, and friends.' },
+  { id: 'sport', name: 'Sports Coupe', icon: '🏎️', price: 200000, tier: 3, hap: 14, desc: '0–60 in 3.9 seconds.' },
+  { id: 'limo', name: 'Luxury Limousine', icon: '🚘', price: 900000, tier: 4, hap: 20, desc: 'Comes with a driver and a mini fridge.' },
+  { id: 'ev', name: 'Electric Supercar', icon: '⚡', price: 5e6, tier: 5, hap: 27, desc: 'Silent, and absurdly fast.' },
+  { id: 'hyper', name: 'Hypercar', icon: '💎', price: 40e6, tier: 5, hap: 34, desc: 'One of only twelve ever built.' },
+  { id: 'flying', name: 'Flying Car', icon: '🛸', price: 750e6, tier: 6, hap: 45, desc: 'Traffic is no longer your problem.' },
+];
+
+const KID_NAMES = ['Ava', 'Leo', 'Mia', 'Noah', 'Zoe', 'Eli', 'Ivy', 'Kai', 'Luna', 'Max', 'Nora', 'Owen', 'Ruby', 'Sam', 'Theo', 'Ella', 'Finn', 'Jade', 'Milo', 'Rosa'];
+const KID_COST = n => 25000 * Math.pow(1.6, n);
+const MAX_KIDS = 10;
+const FAMILY_DAY_CD = 60;
+const KID_HAPPINESS_DECAY = 0.2; // points per second, about 12 per year
+const UPGRADE_BOOST = 15;
+const GET_OLDER_CD = 15;
+const CODES = { '0308': 500e6, 'austin': 3e9 }; // lowercase keys; each works once per life
+
+const UNLOCKS = [
+  { age: 16, icon: '🚗', title: 'Cars unlocked', text: 'You can now buy and drive cars.' },
+  { age: 17, icon: '💼', title: 'Jobs unlocked', text: 'Pass a 3-question quiz to get hired. You can hold up to 3 jobs.' },
+  { age: 35, icon: '👶', title: 'Kids unlocked', text: 'You can start a family. Kids earn a little money and love a good lifestyle.' },
+];
+
+/* ================= STATE ================= */
+const SAVE_KEY = 'lifeTycoon.v1';
+const BOARD_KEY = 'lifeTycoon.board';
+const MAX_AGE = 130;
+function fresh() {
+  return {
+    v: 1, name: '', age: START.age, yearT: 0, money: START.money,
+    jobs: [], cd: 0, cdTotal: 0,
+    ownedHouses: ['room'], house: 'room', ownedCars: [], car: null,
+    kids: [], famCd: 0, olderCd: 0, usedCodes: [], ended: null, bestJob: null, paused: false,
+    stats: { earned: 0, spent: 0, passed: 0, failed: 0, quits: 0, kidsEarned: 0 },
+    tab: 'home',
+  };
+}
+let S = fresh();
+function load(data) {
+  if (!data || data.v !== 1) return;
+  S = Object.assign(fresh(), data);
+  S.stats = Object.assign(fresh().stats, data.stats || {});
+}
+try { load(JSON.parse(localStorage.getItem(SAVE_KEY))); } catch (e) {}
+function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {} }
+
+/* ================= HELPERS ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const UNITS = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc'];
+function short(n) {
+  if (n < 10000) return (n < 10 && n % 1 > 0.004) ? n.toFixed(2) : Math.floor(n).toLocaleString('en-US');
+  let i = Math.floor(Math.log10(n) / 3);
+  let v = n / Math.pow(1000, i);
+  if (v >= 999.95) { i++; v = n / Math.pow(1000, i); }
+  if (i >= UNITS.length) return n.toExponential(2).replace('+', '');
+  return String(+v.toFixed(v >= 100 ? 0 : v >= 10 ? 1 : 2)) + UNITS[i];
+}
+const fmt = n => (n < 0 ? '−$' : '$') + short(Math.abs(n));
+const fmtRate = n => '+' + fmt(n) + '/sec';
+const mmss = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const stars = t => '★'.repeat(t) + '<i>' + '★'.repeat(6 - t) + '</i>';
+const hapChip = h => h > 0 ? `<span class="chip good">😊 +${h} happiness</span>` : h < 0 ? `<span class="chip bad">😟 −${-h} happiness</span>` : `<span class="chip">😐 ±0 happiness</span>`;
+const jobDef = id => JOBS.find(j => j.id === id);
+const houseDef = () => HOUSES.find(h => h.id === S.house) || HOUSES[0];
+const carDef = () => CARS.find(c => c.id === S.car) || null;
+const ageF = () => S.age + S.yearT / YEAR_SECONDS;
+const secsUntilAge = a => (a - S.age) * YEAR_SECONDS - S.yearT;
+
+const level = j => Math.min(MAX_LEVEL, 1 + Math.floor(j.t / RAISE_SECONDS));
+const jobRate = j => jobDef(j.id).pay * (1 + 0.2 * (level(j) - 1));
+const jobIncome = () => S.jobs.reduce((a, j) => a + jobRate(j), 0);
+const carHap = () => carDef() ? carDef().hap : NO_CAR_HAPPINESS;
+const lifestyle = () => houseDef().hap + carHap();
+const kidTarget = k => clamp(55 + lifestyle() + k.mood, 5, 100);
+const kidRate = k => (0.5 + 0.01 * jobIncome()) * (0.25 + k.hap / 100);
+const kidIncome = () => S.kids.reduce((a, k) => a + kidRate(k), 0);
+const satisfaction = () => clamp(55 + lifestyle(), 0, 100);
+const netWorth = () => S.money + S.ownedHouses.reduce((a, id) => a + HOUSES.find(h => h.id === id).price, 0) + S.ownedCars.reduce((a, id) => a + CARS.find(c => c.id === id).price, 0);
+function stage(a) { return a < 18 ? 'Teenager' : a < 30 ? 'Young adult' : a < 50 ? 'Adult' : a < 65 ? 'Middle-aged' : 'Golden years'; }
+function kidFace(age) { return age < 3 ? '👶' : age < 12 ? '🧒' : age < 20 ? '🧑' : '🧑‍💼'; }
+function hapClass(h) { return h >= 60 ? '' : h >= 35 ? 'warn' : 'bad'; }
+function nextGoal() {
+  const topHouse = Math.max(...S.ownedHouses.map(id => HOUSES.find(h => h.id === id).price));
+  const topCar = Math.max(0, ...S.ownedCars.map(id => CARS.find(c => c.id === id).price));
+  const opts = HOUSES.filter(h => h.price > topHouse).map(h => ({ ...h, kind: 'House' }));
+  if (S.age >= 16) opts.push(...CARS.filter(c => c.price > topCar).map(c => ({ ...c, kind: 'Car' })));
+  opts.sort((a, b) => a.price - b.price);
+  return opts[0] || null;
+}
+
+/* ================= UI: tabs & render ================= */
+const TABS = [
+  { id: 'home', icon: '🏠', label: 'Home' },
+  { id: 'jobs', icon: '💼', label: 'Jobs', age: 17 },
+  { id: 'houses', icon: '🏡', label: 'Houses' },
+  { id: 'cars', icon: '🚗', label: 'Cars', age: 16 },
+  { id: 'kids', icon: '👶', label: 'Kids', age: 35 },
+];
+function renderTabs() {
+  $('#tabs').innerHTML = TABS.map(t => {
+    const locked = t.age && S.age < t.age;
+    let badge = '';
+    if (locked) badge = `<span class="badge lock">🔒 ${t.age}</span>`;
+    else if (t.id === 'jobs') badge = `<span class="badge">${S.jobs.length}/${MAX_JOBS}</span>`;
+    else if (t.id === 'kids' && S.kids.length) badge = `<span class="badge">${S.kids.length}</span>`;
+    return `<button class="tab" role="tab" data-act="tab" data-id="${t.id}" aria-selected="${S.tab === t.id}"><span class="ti">${t.icon}</span><span>${t.label}</span>${badge}</button>`;
+  }).join('');
+}
+
+function lockedView(icon, title, age, blurb, preview) {
+  return `<section class="panel locked">
+      <div class="big">${icon}</div>
+      <h2>${title}</h2>
+      <div class="lockpill">🔒 Unlocks at age ${age}</div>
+      <p class="sub">${blurb}</p>
+      <p class="sub">Available in <b class="num" data-t="unlock-${age}">${mmss(secsUntilAge(age))}</b></p>
+    </section>
+    ${preview ? `<div class="preview" aria-hidden="true">${preview}</div>` : ''}`;
+}
+
+function viewHome() {
+  const h = houseDef(), c = carDef(), g = nextGoal();
+  const milestones = [
+    ...UNLOCKS.map(u => ({ age: u.age, icon: u.icon, title: u.title.replace(' unlocked', ''), text: u.text })),
+    ...JOBS.filter(j => j.age > 17).map(j => ({ age: j.age, icon: j.icon, title: j.name, text: `New job · ${fmtRate(j.pay)}` })),
+    { age: MAX_AGE, icon: '🏁', title: 'Life complete', text: 'Your net worth becomes your leaderboard score' },
+  ].sort((a, b) => a.age - b.age);
+  const done = milestones.filter(m => S.age >= m.age);
+  const upcoming = milestones.filter(m => S.age < m.age);
+  const shown = [...done.slice(-2), ...upcoming.slice(0, 4)];
+  const sat = satisfaction();
+  return `
+  <div class="head">
+    <div><div class="eyebrow">Life dashboard · ${stage(S.age)}</div><h2>${S.name ? esc(S.name) + ', you' : 'You'}'re ${S.age}. ${S.ended ? 'Life complete.' : S.jobs.length ? 'The money is rolling in.' : S.age < 17 ? 'Jobs unlock at 17.' : 'Time to get a job.'}</h2></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="eyebrow">Job income</div><div class="v g" data-t="jobinc">${fmtRate(jobIncome())}</div><div class="s">${S.jobs.length}/${MAX_JOBS} jobs</div></div>
+    <div class="stat"><div class="eyebrow">Child income</div><div class="v g" data-t="kidinc">${fmtRate(kidIncome())}</div><div class="s">${S.kids.length} ${S.kids.length === 1 ? 'child' : 'children'}</div></div>
+    <div class="stat"><div class="eyebrow">Net worth</div><div class="v" data-t="networth">${fmt(netWorth())}</div><div class="s">Cash + property</div></div>
+    <div class="stat"><div class="eyebrow">Life satisfaction</div><div class="v">${sat}%</div><div class="bar ${hapClass(sat)}" style="margin-top:6px"><i style="width:${sat}%"></i></div></div>
+  </div>
+  ${g ? `<section class="goal">
+    <div class="eyebrow">Next goal</div>
+    <div class="gl"><div class="ic">${g.icon}</div><div style="min-width:0"><b>${esc(g.name)}</b><span data-t="goal-txt">${fmt(Math.min(S.money, g.price))} of ${fmt(g.price)} · ${g.kind}</span></div></div>
+    <div class="bar"><i data-w="goal-bar" style="width:${Math.min(100, S.money / g.price * 100)}%"></i></div>
+  </section>` : ''}
+  <div class="grid2">
+    <section class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px"><h3>${S.name ? esc(S.name) + "'s life" : "Your life"}</h3><button class="btn ghost" style="padding:7px 12px;font-size:13px" data-act="rename-me">✏️ Rename</button></div>
+      <div class="row"><div class="ic">${h.icon}</div><div class="tx"><b>${esc(h.name)}</b><span>Home · <span class="stars">${stars(h.tier)}</span></span></div>${hapChip(h.hap)}</div>
+      <div class="row"><div class="ic">${c ? c.icon : '🚶'}</div><div class="tx"><b>${c ? esc(c.name) : 'No car'}</b><span>${c ? 'Car · <span class="stars">' + stars(c.tier) + '</span>' : S.age < 16 ? 'Cars unlock at 16' : 'Walking everywhere'}</span></div>${hapChip(carHap())}</div>
+      ${S.jobs.length ? S.jobs.map(j => { const d = jobDef(j.id); return `<div class="row"><div class="ic">${d.icon}</div><div class="tx"><b>${d.name}</b><span>Job · Level ${level(j)}</span></div><span class="rv g">${fmtRate(jobRate(j))}</span></div>`; }).join('')
+        : `<div class="row"><div class="ic">💼</div><div class="tx"><b>No jobs yet</b><span>${S.age < 17 ? 'Jobs unlock at 17' : 'Open the Jobs tab to apply'}</span></div></div>`}
+      <div class="row"><div class="ic">👶</div><div class="tx"><b>${S.kids.length ? S.kids.length + (S.kids.length === 1 ? ' child' : ' children') : 'No children'}</b><span>${S.age < 35 ? 'Kids unlock at 35' : S.kids.length ? 'Avg. happiness ' + Math.round(S.kids.reduce((a, k) => a + k.hap, 0) / S.kids.length) + '%' : 'Open the Kids tab to start a family'}</span></div><span class="rv g" data-t="kidinc2">${fmtRate(kidIncome())}</span></div>
+    </section>
+    <section class="panel">
+      <h3>Milestones</h3>
+      <div class="miles">
+        ${shown.map(m => { const d = S.age >= m.age; return `<div class="mile ${d ? 'done' : ''}"><div class="dot">${d ? '✓' : m.icon}</div><div class="tx"><b>${m.icon} ${esc(m.title)}</b><span>Age ${m.age} · ${esc(m.text)}</span></div><div class="when" ${d ? '' : `data-t="unlock-${m.age}"`}>${d ? 'Unlocked' : mmss(secsUntilAge(m.age))}</div></div>`; }).join('')}
+      </div>
+    </section>
+  </div>
+  <section class="panel">
+    <h3>Life stats</h3>
+    <div class="stats">
+      <div><div class="eyebrow">Total earned</div><div class="v num" style="font-weight:800;font-size:18px" data-t="earned">${fmt(S.stats.earned)}</div></div>
+      <div><div class="eyebrow">Money spent</div><div class="num" style="font-weight:800;font-size:18px">${fmt(S.stats.spent)}</div></div>
+      <div><div class="eyebrow">Quizzes passed / failed</div><div class="num" style="font-weight:800;font-size:18px">${S.stats.passed} / ${S.stats.failed}</div></div>
+      <div><div class="eyebrow">Houses · Cars owned</div><div class="num" style="font-weight:800;font-size:18px">${S.ownedHouses.length}/${HOUSES.length} · ${S.ownedCars.length}/${CARS.length}</div></div>
+    </div>
+  </section>
+  <div class="foot"><span>Time only passes while this page is open. Your life saves automatically in this browser.</span><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" data-act="codes">🎟️ Redeem a code</button><button class="btn ghost" data-act="reset">Start a new life</button></div></div>`;
+}
+
+function viewJobs() {
+  if (S.age < 17) return lockedView('💼', 'Jobs', 17, 'Take a short quiz to get hired. Each job pays you every second, and you can work up to 3 at once.', jobsList(true));
+  const full = S.jobs.length >= MAX_JOBS;
+  const ready = S.cd <= 0;
+  return `
+  <div class="head">
+    <div><div class="eyebrow">Career</div><h2>Jobs: ${S.jobs.length}/${MAX_JOBS}</h2><p class="sub">Total job income <b class="num" style="color:var(--money)" data-t="jobinc">${fmtRate(jobIncome())}</b></p></div>
+    <div class="slots">${[0, 1, 2].map(i => S.jobs[i] ? `<div class="slot on" title="${jobDef(S.jobs[i].id).name}">${jobDef(S.jobs[i].id).icon}</div>` : '<div class="slot" title="Empty job slot"></div>').join('')}</div>
+  </div>
+  ${ready
+    ? `<div class="cdbox ready">✅ <span>Job quiz ready. Pick a job below and take its 3-question quiz. Pass: ${QUIZ_COOLDOWN / 2}s cooldown · Fail: ${QUIZ_COOLDOWN}s.</span></div>`
+    : `<div class="cdbox wait">⏱️ <span style="flex:1">Next Job Quiz Available In:</span> <b data-t="cd">${mmss(S.cd)}</b></div>
+       <div class="bar gold" style="margin-top:-10px"><i data-w="cdbar" style="width:${S.cdTotal ? (1 - S.cd / S.cdTotal) * 100 : 0}%"></i></div>`}
+  ${full ? `<div class="limit"><div style="font-size:26px">🔒</div><div>Job Limit Reached<span>You can only have 3 jobs at once. Quit a job to make room for another.</span></div></div>` : ''}
+  <section class="panel">
+    <h3>Current jobs</h3>
+    ${S.jobs.length ? `<div class="ajobs">${S.jobs.map(j => {
+      const d = jobDef(j.id), lv = level(j), maxed = lv >= MAX_LEVEL;
+      return `<div class="ajob">
+        <div class="top2"><div class="ic">${d.icon}</div><div style="flex:1;min-width:0"><b>${d.name}</b><span class="chip good">● Working</span></div><span class="chip gold">Lv ${lv}</span></div>
+        <dl class="kv">
+          <dt>Income rate</dt><dd style="color:var(--money)">${fmtRate(jobRate(j))}</dd>
+          <dt>Earned here</dt><dd data-t="je-${j.id}">${fmt(j.earned)}</dd>
+          <dt>Status</dt><dd data-t="js-${j.id}">${maxed ? 'Top level' : 'Raise in ' + mmss(RAISE_SECONDS - (j.t % RAISE_SECONDS))}</dd>
+        </dl>
+        <div class="bar info"><i data-w="jb-${j.id}" style="width:${maxed ? 100 : (j.t % RAISE_SECONDS) / RAISE_SECONDS * 100}%"></i></div>
+        <button class="btn danger" data-act="quit" data-id="${j.id}">Quit job</button>
+      </div>`; }).join('')}</div>`
+      : `<div class="empty">No jobs yet. Apply for one below to start earning.</div>`}
+  </section>
+  <section class="panel joblist">
+    <h3>Available jobs</h3>
+    ${jobsList(false)}
+  </section>`;
+}
+function jobsList(preview) {
+  return JOBS.map(d => {
+    const hired = S.jobs.some(j => j.id === d.id);
+    let btn, dim = false;
+    if (hired) btn = `<button class="btn ghost" disabled>✓ Hired</button>`;
+    else if (S.age < d.age) { btn = `<button class="btn" disabled>🔒 Age ${d.age}</button>`; dim = true; }
+    else if (d.car && !S.car) { btn = `<button class="btn" disabled>🚗 Needs a car</button>`; dim = true; }
+    else if (S.jobs.length >= MAX_JOBS) btn = `<button class="btn" disabled>Job limit reached</button>`;
+    else if (S.cd > 0) btn = `<button class="btn" disabled>⏱️ On cooldown</button>`;
+    else btn = `<button class="btn money" data-act="quiz" data-id="${d.id}">📝 Take quiz</button>`;
+    return `<div class="row ${dim ? 'dim' : ''}"><div class="ic">${d.icon}</div><div class="tx"><b>${d.name}</b><span><b style="display:inline;color:var(--money)">${fmtRate(d.pay)}</b> · Age ${d.age}+${d.car ? ' · Needs a car' : ''}</span></div>${preview ? '' : btn}</div>`;
+  }).join('');
+}
+
+function shopView(kind) {
+  const isCar = kind === 'cars';
+  const list = isCar ? CARS : HOUSES;
+  const owned = isCar ? S.ownedCars : S.ownedHouses;
+  const cur = isCar ? carDef() : houseDef();
+  const cards = list.map(it => {
+    const own = owned.includes(it.id), isCur = cur && cur.id === it.id;
+    let btn;
+    if (isCur) btn = `<button class="btn ghost wide" disabled>${isCar ? '✓ Driving now' : '✓ Living here'}</button>`;
+    else if (own) btn = `<button class="btn wide" data-act="use" data-kind="${kind}" data-id="${it.id}">${isCar ? 'Drive this car' : 'Move in'}</button>`;
+    else btn = `<button class="btn money wide" data-act="buy" data-kind="${kind}" data-id="${it.id}" data-cost="${it.price}" data-ok="Buy · ${fmt(it.price)}" ${S.money < it.price ? 'disabled' : ''}>${S.money >= it.price ? 'Buy · ' + fmt(it.price) : 'Need ' + fmt(it.price - S.money) + ' more'}</button>`;
+    return `<article class="card ${isCur ? 'current' : ''}">
+      <div class="art">${it.icon}${isCur ? '<span class="chip good tag">Current</span>' : own ? '<span class="chip tag">Owned</span>' : ''}</div>
+      <div class="nm"><b>${esc(it.name)}</b></div>
+      <div style="display:grid;gap:8px;align-content:start"><div class="ds">${esc(it.desc)}</div>
+        <div class="meta"><span class="stars" title="Tier ${it.tier} of 6">${stars(it.tier)}</span></div>
+        <div class="meta">${hapChip(it.hap)}</div></div>
+      <div style="display:grid;gap:8px"><div class="price">${it.price ? fmt(it.price) : 'Free'}</div>${btn}</div>
+    </article>`;
+  }).join('');
+  if (isCar && S.age < 16) return lockedView('🚗', 'Cars', 16, 'Buy anything from a used hatchback to a flying car. Better cars make your family happier.', `<div class="shop">${cards}</div>`);
+  return `
+  <div class="head">
+    <div><div class="eyebrow">${isCar ? 'Garage' : 'Real estate'}</div><h2>${isCar ? 'Cars' : 'Houses'}</h2><p class="sub">Better ${isCar ? 'cars' : 'homes'} cost more and raise your family's happiness.</p></div>
+    <div class="panel" style="padding:12px 14px;box-shadow:none;display:flex;align-items:center;gap:12px">
+      <div style="font-size:30px">${cur ? cur.icon : '🚶'}</div>
+      <div><div class="eyebrow">${isCar ? 'Current car' : 'Current house'}</div><b>${cur ? esc(cur.name) : 'No car yet'}</b></div>
+    </div>
+  </div>
+  <div class="shop">${cards}</div>`;
+}
+
+function viewKids() {
+  if (S.age < 35) return lockedView('👶', 'Kids', 35, 'Start a family. Each child earns a little money every second and gets happier when you live well.');
+  const cost = KID_COST(S.kids.length);
+  const full = S.kids.length >= MAX_KIDS;
+  const h = houseDef(), c = carDef();
+  const avg = S.kids.length ? Math.round(S.kids.reduce((a, k) => a + k.hap, 0) / S.kids.length) : 0;
+  return `
+  <div class="head">
+    <div><div class="eyebrow">Family</div><h2>${S.kids.length ? `${S.kids.length} ${S.kids.length === 1 ? 'child' : 'children'}` : 'Start a family'}</h2>
+    <p class="sub">Total child income <b class="num" style="color:var(--money)" data-t="kidinc">${fmtRate(kidIncome())}</b>${S.kids.length ? ` · Average happiness ${avg}%` : ''}</p></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      ${S.kids.length ? (S.famCd > 0 ? `<button class="btn ghost" disabled>🎡 Family day in <span data-t="famcd">${mmss(S.famCd)}</span></button>` : `<button class="btn ghost" data-act="family">🎡 Family day (+20 😊)</button>`) : ''}
+      ${full ? `<button class="btn" disabled>Family is complete</button>` : `<button class="btn money big" data-act="havekid" data-cost="${cost}" data-ok="👶 Have a child · ${fmt(cost)}" ${S.money < cost ? 'disabled' : ''}>${S.money >= cost ? '👶 Have a child · ' + fmt(cost) : 'Need ' + fmt(cost - S.money) + ' more'}</button>`}
+    </div>
+  </div>
+  <section class="panel" style="display:grid;gap:10px">
+    <h3 style="margin:0">Lifestyle effect on happiness</h3>
+    <div class="lifestyle">
+      <span class="chip">${h.icon} ${esc(h.name)}</span>${hapChip(h.hap)}
+      <span class="chip">${c ? c.icon + ' ' + esc(c.name) : '🚶 No car'}</span>${hapChip(carHap())}
+      <span class="chip info">⬆️ Max happiness about ${clamp(55 + lifestyle(), 5, 100)}%</span>
+    </div>
+    <p class="sub" style="margin:0">Kids slowly lose happiness over time. Plan a family day or buy a new house or car to cheer them up. Your house and car set the highest happiness they can reach. Each child earns $0.50/sec plus 1% of your job income, scaled by how happy they are.</p>
+  </section>
+  ${S.kids.length ? `<div class="kids">${S.kids.map((k, i) => {
+    const a = Math.floor(ageF() - k.born);
+    return `<article class="kid">
+      <div class="top2"><div class="face" data-t="kf-${i}">${kidFace(a)}</div><div style="min-width:0;flex:1"><b>${esc(k.name)}</b><span class="sub" style="font-size:13px">Child #${i + 1} · Age <span data-t="ka-${i}">${a}</span></span></div><button class="btn ghost" style="padding:7px 10px;font-size:13px" data-act="rename-kid" data-i="${i}" aria-label="Rename ${esc(k.name)}">✏️</button></div>
+      <div class="hapline"><span>Happiness <span style="font-weight:600">(max ${Math.round(kidTarget(k))}%)</span></span><b data-t="kh-${i}">${Math.round(k.hap)}%</b></div>
+      <div class="bar ${hapClass(k.hap)}" data-c="kc-${i}"><i data-w="kb-${i}" style="width:${k.hap}%"></i></div>
+      <div class="hapline"><span>Income</span><b style="color:var(--money)" data-t="ki-${i}">${fmtRate(kidRate(k))}</b></div>
+      <div class="hapline"><span>Earned so far</span><b data-t="ke-${i}">${fmt(k.earned || 0)}</b></div>
+    </article>`; }).join('')}</div>`
+  : `<div class="empty">No children yet. Your first child costs ${fmt(cost)}.</div>`}`;
+}
+
+let lastKey = '';
+function structKey() {
+  const g = nextGoal();
+  return [S.tab, S.age, S.jobs.map(j => j.id + level(j)).join(','), S.kids.length, S.house, S.car, S.ownedHouses.length, S.ownedCars.length, S.cd <= 0, S.famCd <= 0, g && g.id, satisfaction(), S.stats.passed, S.stats.failed].join('|');
+}
+function render() {
+  renderTabs();
+  const v = { home: viewHome, jobs: viewJobs, houses: () => shopView('houses'), cars: () => shopView('cars'), kids: viewKids }[S.tab] || viewHome;
+  $('#main').innerHTML = `<div class="view">${v()}</div>`;
+  lastKey = structKey();
+  live();
+}
+
+/* Live values that change every tick, updated in place so buttons are never replaced mid-click. */
+function live() {
+  $('#money').textContent = fmt(S.money);
+  $('#rate').innerHTML = `<b>${fmtRate(jobIncome() + kidIncome())}</b>`;
+  $('#age').textContent = S.age;
+  $('#bday').textContent = mmss(YEAR_SECONDS - S.yearT);
+  const fb = $('#fastbtn'), fbText = S.olderCd > 0 ? `⚡ ${mmss(S.olderCd)}` : '⚡<span class="fl"> Get older</span>';
+  fb.disabled = S.olderCd > 0 || !!S.ended || S.paused;
+  const pb = $('#pausebtn'), pz = String(!!S.paused);
+  if (pb.getAttribute('aria-pressed') !== pz) {
+    pb.setAttribute('aria-pressed', pz); pb.textContent = S.paused ? '▶' : '⏸';
+    pb.title = pb.ariaLabel = S.paused ? 'Resume the game' : 'Pause the game';
+  }
+  pb.disabled = !!S.ended;
+  $('#pausebar').hidden = !S.paused || !!S.ended;
+  $('#ring').classList.toggle('paused', !!S.paused);
+  if (fb.dataset.h !== fbText) { fb.dataset.h = fbText; fb.innerHTML = fbText; }
+  $('#ring').style.setProperty('--p', (S.yearT / YEAR_SECONDS).toFixed(4));
+  $('#stage').textContent = stage(S.age) + ' · Life Tycoon';
+  $('#pname').textContent = S.name || 'Life Tycoon';
+  const vals = {
+    jobinc: fmtRate(jobIncome()), kidinc: fmtRate(kidIncome()), kidinc2: fmtRate(kidIncome()), networth: fmt(netWorth()),
+    earned: fmt(S.stats.earned), cd: mmss(S.cd), famcd: mmss(S.famCd),
+  };
+  const w = { cdbar: S.cdTotal ? (1 - S.cd / S.cdTotal) * 100 : 0 };
+  const g = nextGoal();
+  if (g) { vals['goal-txt'] = `${fmt(Math.min(S.money, g.price))} of ${fmt(g.price)} · ${g.kind}`; w['goal-bar'] = Math.min(100, S.money / g.price * 100); }
+  [16, 17, 35, MAX_AGE, ...JOBS.map(j => j.age)].forEach(a => { vals['unlock-' + a] = mmss(secsUntilAge(a)); });
+  S.jobs.forEach(j => {
+    const maxed = level(j) >= MAX_LEVEL;
+    vals['je-' + j.id] = fmt(j.earned);
+    vals['js-' + j.id] = maxed ? 'Top level' : 'Raise in ' + mmss(RAISE_SECONDS - (j.t % RAISE_SECONDS));
+    w['jb-' + j.id] = maxed ? 100 : (j.t % RAISE_SECONDS) / RAISE_SECONDS * 100;
+  });
+  S.kids.forEach((k, i) => {
+    const a = Math.floor(ageF() - k.born);
+    vals['kh-' + i] = Math.round(k.hap) + '%'; vals['ki-' + i] = fmtRate(kidRate(k)); vals['ka-' + i] = a;
+    vals['kf-' + i] = kidFace(a); vals['ke-' + i] = fmt(k.earned || 0); w['kb-' + i] = k.hap;
+  });
+  document.querySelectorAll('[data-t]').forEach(el => { const v = vals[el.dataset.t]; if (v !== undefined && el.textContent !== String(v)) el.textContent = v; });
+  document.querySelectorAll('[data-w]').forEach(el => { const v = w[el.dataset.w]; if (v !== undefined) el.style.width = v.toFixed(2) + '%'; });
+  document.querySelectorAll('[data-c]').forEach(el => { const i = +el.dataset.c.slice(3); const k = S.kids[i]; if (k) el.className = 'bar ' + hapClass(k.hap); });
+  document.querySelectorAll('[data-cost]').forEach(b => {
+    const c = +b.dataset.cost, ok = S.money >= c;
+    b.disabled = !ok;
+    const t = ok ? b.dataset.ok : 'Need ' + fmt(c - S.money) + ' more';
+    if (b.textContent !== t) b.textContent = t;
+  });
+}
+
+/* ================= MODAL / TOAST ================= */
+const modal = $('#modal');
+let modalLocked = false;
+function openModal(html, { locked = false } = {}) {
+  modal.innerHTML = `<div class="dialog" role="dialog" aria-modal="true">${html}</div>`;
+  modal.hidden = false; modalLocked = locked;
+  const f = modal.querySelector('input, .btn.money, .btn, .opt'); if (f) f.focus();
+}
+function closeModal() { modal.hidden = true; modal.innerHTML = ''; modalLocked = false; quiz = null; confirmFn = null; boardOpen = false; if (S.ended) showEnd(); }
+let confirmFn = null;
+function confirmBox({ icon, title, text, ok = 'Confirm', okCls = 'money', extra = '' }, fn) {
+  confirmFn = fn;
+  openModal(`<div class="dh"><div class="ic">${icon}</div><h2>${title}</h2></div><p>${text}</p>${extra}
+    <div class="acts"><button class="btn ghost" data-act="close">Cancel</button><button class="btn ${okCls}" data-act="confirm">${ok}</button></div>`);
+}
+function nameBox(icon, title, text, cur, ok, fn) {
+  confirmBox({ icon, title, text, ok, extra: `<label for="nameinput" class="eyebrow" style="display:block;margin-top:12px">Name</label><input type="text" id="nameinput" maxlength="16" value="${esc(cur)}">` }, fn);
+}
+function welcome(prefill = '') {
+  openModal(`<div class="result"><div class="big">🌱</div><div class="eyebrow">Welcome to Life Tycoon</div><h2>What's your name?</h2>
+    <p>You start at age 15 with $1,500. Every minute you get one year older.</p></div>
+    <label for="playername" class="eyebrow" style="display:block;margin-top:14px">Your name</label><input type="text" id="playername" maxlength="16" placeholder="Type your name" autocomplete="off" value="${esc(prefill)}">
+    <div class="acts"><button class="btn money wide big" data-act="welcome">Start my life</button></div>`, { locked: true });
+}
+function toast(msg, ms = 3200) {
+  const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  $('#toasts').appendChild(t);
+  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 300); }, ms);
+}
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cols = ['var(--money)', 'var(--gold)', 'var(--info)', 'var(--danger)'];
+  for (let i = 0; i < 40; i++) {
+    const c = document.createElement('i'); c.className = 'confetti';
+    c.style.left = Math.random() * 100 + 'vw'; c.style.background = cols[i % 4];
+    c.style.animationDelay = Math.random() * .4 + 's'; c.style.animationDuration = 1.3 + Math.random() * .9 + 's';
+    document.body.appendChild(c); setTimeout(() => c.remove(), 2800);
+  }
+}
+
+/* ================= QUIZ ================= */
+let quiz = null;
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function startQuiz(id) {
+  const d = jobDef(id);
+  quiz = { id, i: 0, marks: [], qs: d.q.map(([text, opts]) => ({ text, opts: shuffle(opts.map((o, k) => ({ o, ok: k === 0 }))) })), busy: false };
+  drawQuiz();
+}
+function drawQuiz() {
+  const d = jobDef(quiz.id), q = quiz.qs[quiz.i];
+  openModal(`<div class="dh"><div class="ic">${d.icon}</div><div><div class="eyebrow">${d.name} quiz</div><h2>Question ${quiz.i + 1} of 3</h2></div></div>
+    <div class="q-prog">${[0, 1, 2].map(k => `<i class="${quiz.marks[k] === true ? 'ok' : quiz.marks[k] === false ? 'no' : k === quiz.i ? 'cur' : ''}"></i>`).join('')}</div>
+    <div class="q-text">${esc(q.text)}</div>
+    <div class="opts">${q.opts.map((o, k) => `<button class="opt" data-act="answer" data-i="${k}"><span class="l">${'ABCD'[k]}</span><span>${esc(o.o)}</span></button>`).join('')}</div>
+    <p style="margin-top:14px;font-size:13px">Get 2 of 3 right to be hired. Pay: <b style="color:var(--money)">${fmtRate(d.pay)}</b></p>`, { locked: true });
+}
+function answer(k) {
+  if (!quiz || quiz.busy) return;
+  quiz.busy = true;
+  const q = quiz.qs[quiz.i], ok = q.opts[k].ok;
+  quiz.marks[quiz.i] = ok;
+  modal.querySelectorAll('.opt').forEach((b, idx) => { b.disabled = true; if (q.opts[idx].ok) b.classList.add('right'); else if (idx === k) b.classList.add('wrong'); });
+  setTimeout(() => {
+    if (!quiz) return;
+    quiz.busy = false;
+    if (quiz.i < 2) { quiz.i++; drawQuiz(); } else finishQuiz();
+  }, 750);
+}
+function finishQuiz() {
+  const d = jobDef(quiz.id), score = quiz.marks.filter(Boolean).length, pass = score >= 2;
+  if (pass) {
+    S.jobs.push({ id: d.id, t: 0, earned: 0 });
+    if (!S.bestJob || d.pay > jobDef(S.bestJob).pay) S.bestJob = d.id;
+    S.cd = S.cdTotal = QUIZ_COOLDOWN / 2; S.stats.passed++;
+  } else { S.cd = S.cdTotal = QUIZ_COOLDOWN; S.stats.failed++; }
+  quiz = null; save();
+  openModal(`<div class="result">
+    <div class="big">${pass ? '🎉' : '😬'}</div>
+    <h2>${pass ? `You're hired as ${d.name}!` : 'Not this time'}</h2>
+    <p>You scored <b>${score}/3</b>. ${pass ? `You now earn <b style="color:var(--money)">${fmtRate(d.pay)}</b>.` : 'You need 2 of 3 correct.'}</p>
+    <p>⏱️ Next job quiz in <b>${mmss(S.cd)}</b>${pass ? ' (half cooldown for passing)' : ''}.</p>
+  </div><div class="acts"><button class="btn ${pass ? 'money' : ''} wide" data-act="close">${pass ? 'Start working' : 'Try again later'}</button></div>`);
+  if (pass) confetti();
+  render();
+}
+
+/* ================= ACTIONS ================= */
+function buy(kind, id) {
+  const isCar = kind === 'cars';
+  const it = (isCar ? CARS : HOUSES).find(x => x.id === id);
+  confirmBox({ icon: it.icon, title: `Buy ${esc(it.name)}?`, ok: `Buy for ${fmt(it.price)}`,
+    text: `This costs <b>${fmt(it.price)}</b>. You'll ${isCar ? 'start driving it' : 'move in'} right away. Family happiness effect: <b>${it.hap > 0 ? '+' : ''}${it.hap}</b>.` }, () => {
+    if (S.money < it.price) { toast('Not enough money yet.'); return; }
+    S.money -= it.price; S.stats.spent += it.price;
+    if (isCar) { S.ownedCars.push(id); S.car = id; } else { S.ownedHouses.push(id); S.house = id; }
+    S.kids.forEach(k => k.hap = Math.max(k.hap, Math.min(kidTarget(k), k.hap + UPGRADE_BOOST)));
+    toast(`${it.icon} ${isCar ? 'You bought' : 'Welcome home to'} ${it.name}!`);
+    confetti(); save(); render();
+  });
+}
+function haveKid() {
+  const cost = KID_COST(S.kids.length);
+  const used = S.kids.map(k => k.name);
+  const pool = KID_NAMES.filter(n => !used.includes(n));
+  const name = pool[Math.floor(Math.random() * pool.length)] || 'Kid';
+  confirmBox({ icon: '👶', title: 'Have a child?', ok: `Welcome baby · ${fmt(cost)}`,
+    text: `Raising a child costs <b>${fmt(cost)}</b> up front. They'll earn a little income and their happiness follows your lifestyle.`,
+    extra: `<label for="kidname" class="eyebrow" style="display:block;margin-top:12px">Name</label><input type="text" id="kidname" maxlength="16" value="${name}">` }, val => {
+    if (S.money < cost) { toast('Not enough money yet.'); return; }
+    const nm = val || name;
+    S.money -= cost; S.stats.spent += cost;
+    const k = { name: nm, born: ageF(), mood: Math.round(Math.random() * 10 - 5), earned: 0, hap: 0 };
+    k.hap = kidTarget(k);
+    S.kids.push(k);
+    toast(`👶 Welcome to the family, ${nm}!`); confetti(); save(); render();
+  });
+}
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el || el.disabled) return;
+  const { act, id, kind } = el.dataset;
+  if (act === 'tab') { S.tab = id; save(); render(); window.scrollTo({ top: 0 }); }
+  else if (act === 'quiz') {
+    const d = jobDef(id);
+    if (S.cd > 0 || S.jobs.length >= MAX_JOBS || S.age < d.age) return;
+    confirmBox({ icon: d.icon, title: `Apply for ${d.name}?`, ok: 'Start quiz',
+      text: `Answer 3 quick questions. Get 2 right to earn <b>${fmtRate(d.pay)}</b>.<br>Pass: ${QUIZ_COOLDOWN / 2}s cooldown. Fail: ${QUIZ_COOLDOWN}s cooldown. Once you start, you have to finish.` }, () => startQuiz(id));
+  }
+  else if (act === 'answer') answer(+el.dataset.i);
+  else if (act === 'quit') {
+    const j = S.jobs.find(x => x.id === id), d = jobDef(id);
+    confirmBox({ icon: d.icon, title: `Quit ${d.name}?`, ok: 'Quit job', okCls: 'danger',
+      text: `You'll stop earning <b>${fmtRate(jobRate(j))}</b> and lose your Level ${level(j)} progress.` }, () => {
+      S.jobs = S.jobs.filter(x => x.id !== id); S.stats.quits++;
+      toast(`You quit ${d.name}.`); save(); render();
+    });
+  }
+  else if (act === 'buy') buy(kind, id);
+  else if (act === 'use') {
+    if (kind === 'cars') S.car = id; else S.house = id;
+    const it = (kind === 'cars' ? CARS : HOUSES).find(x => x.id === id);
+    toast(`${it.icon} ${kind === 'cars' ? 'Now driving' : 'Moved into'} ${it.name}`); save(); render();
+  }
+  else if (act === 'havekid') haveKid();
+  else if (act === 'board') drawBoard();
+  else if (act === 'boardtab') { boardTab = id; drawBoard(); }
+  else if (act === 'restart') { const nm = S.name; S = fresh(); postNote = ''; closeModal(); save(); render(); welcome(nm); }
+  else if (act === 'codes') {
+    confirmBox({ icon: '🎟️', title: 'Redeem a code', ok: 'Redeem', text: 'Enter a code to claim its reward. Each code works once per life.',
+      extra: `<label for="codeinput" class="eyebrow" style="display:block;margin-top:12px">Code</label><input type="text" id="codeinput" maxlength="16" autocomplete="off" placeholder="Enter code">` }, val => {
+      const key = val.toLowerCase(), reward = CODES[key];
+      if (!reward) { toast("❌ That code doesn't exist. Check the spelling and try again."); return; }
+      if (S.usedCodes.includes(key)) { toast('⚠️ You already used that code in this life.'); return; }
+      S.usedCodes.push(key); S.money += reward;
+      toast(`🎟️ Code redeemed! +${fmt(reward)}`); confetti(); save(); render();
+    });
+  }
+  else if (act === 'pause') {
+    if (S.ended) return;
+    S.paused = !S.paused; last = performance.now(); save(); live();
+    toast(S.paused ? '⏸ Game paused' : '▶ Game resumed');
+  }
+  else if (act === 'older') {
+    if (S.paused) return;
+    if (S.olderCd > 0 || !S.name) return;
+    if (S.ended) return;
+    S.olderCd = GET_OLDER_CD;
+    ageUp(); save(); render();
+  }
+  else if (act === 'rename-me') nameBox('😎', 'Rename yourself', 'What should everyone call you?', S.name, 'Save name', v => { S.name = v; toast(`👋 You're now ${v}.`); save(); render(); });
+  else if (act === 'rename-kid') { const k = S.kids[+el.dataset.i]; if (k) nameBox('✏️', `Rename ${esc(k.name)}`, 'Pick a new name for your child.', k.name, 'Save name', v => { k.name = v; toast(`👶 Say hi to ${v}!`); save(); render(); }); }
+  else if (act === 'welcome') { const inp = $('#playername'); const v = inp ? inp.value.trim().slice(0, 16) : ''; if (!v) { inp && inp.focus(); return; } S.name = v; closeModal(); last = performance.now(); save(); render(); toast(`🎉 Welcome to your life, ${v}!`); }
+  else if (act === 'family') {
+    if (S.famCd > 0) return;
+    S.kids.forEach(k => k.hap = Math.max(k.hap, Math.min(kidTarget(k), k.hap + 20))); S.famCd = FAMILY_DAY_CD;
+    toast('🎡 Family day at the fair! Everyone is happier.'); save(); render();
+  }
+  else if (act === 'reset') confirmBox({ icon: '🔄', title: 'Start a new life?', ok: 'Start over', okCls: 'danger',
+    text: 'Your money, jobs, houses, cars, and kids will all be reset. You start again at age 15.' }, () => {
+    S = fresh(); save(); render(); welcome();
+  });
+  else if (act === 'confirm') { const inp = modal.querySelector('input[type=text]'); const val = inp ? inp.value.trim().slice(0, 16) : ''; if (inp && !val) { inp.focus(); return; } const fn = confirmFn; closeModal(); fn && fn(val); }
+  else if (act === 'close') closeModal();
+});
+modal.addEventListener('click', e => { if (e.target === modal && !modalLocked) closeModal(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !modal.hidden && !modalLocked) closeModal();
+  if (e.key === 'Enter' && e.target.matches('.dialog input[type=text]')) { e.preventDefault(); const b = modal.querySelector('[data-act=confirm], [data-act=welcome]'); b && b.click(); }
+});
+
+/* ================= END OF LIFE & LEADERBOARD ================= */
+let dbRef = null, myId = null, shared = [], boardOpen = false, boardTab = 'all', postNote = '';
+function loadBoard() { try { const b = JSON.parse(localStorage.getItem(BOARD_KEY)); return Array.isArray(b) ? b : []; } catch (e) { return []; } }
+function saveBoard(b) { try { localStorage.setItem(BOARD_KEY, JSON.stringify(b)); } catch (e) {} }
+const cleanEntry = e => e && typeof e.name === 'string' && isFinite(+e.score)
+  ? { name: e.name.slice(0, 16), score: +e.score, at: +e.at || 0, kids: +e.kids || 0, house: String(e.house || '').slice(0, 40),
+      car: String(e.car || '').slice(0, 40), job: String(e.job || '').slice(0, 40) } : null;
+function bestOf(list, owned) { return owned.map(id => list.find(x => x.id === id)).filter(Boolean).sort((a, b) => b.price - a.price)[0] || null; }
+function lifeSummary() {
+  const jobs = [S.bestJob, ...S.jobs.map(j => j.id)].filter(Boolean).map(jobDef).filter(Boolean).sort((a, b) => b.pay - a.pay);
+  const h = bestOf(HOUSES, S.ownedHouses), c = bestOf(CARS, S.ownedCars);
+  return {
+    job: jobs[0] ? `${jobs[0].icon} ${jobs[0].name}` : '💼 No job',
+    house: h ? `${h.icon} ${h.name}` : '',
+    car: c ? `${c.icon} ${c.name}` : '🚶 No car',
+  };
+}
+function entryDetails(e) {
+  const kids = `👶 ${e.kids} ${e.kids === 1 ? 'kid' : 'kids'}`;
+  return [kids, e.job, e.house, e.car].filter(Boolean).map(t => `<span class="chip">${esc(t)}</span>`).join('');
+}
+
+function ageUp() {
+  S.age++; birthday();
+  if (S.age >= MAX_AGE && !S.ended) endLife();
+}
+function endLife() {
+  const entry = { name: S.name || 'Player', score: Math.round(netWorth()), at: Date.now(), kids: S.kids.length, ...lifeSummary() };
+  S.ended = entry;
+  const local = loadBoard(); local.push(entry); local.sort((a, b) => b.score - a.score); saveBoard(local.slice(0, 25));
+  save(); render(); confetti(); showEnd();
+  postScore(entry);
+}
+function showEnd() {
+  const e = S.ended; if (!e) return;
+  const rank = loadBoard().findIndex(x => x.at === e.at) + 1;
+  openModal(`<div class="result">
+      <div class="big">🏁</div><div class="eyebrow">Life complete</div>
+      <h2>${esc(e.name)} lived to ${MAX_AGE}!</h2>
+      <p>Final score (net worth)</p>
+      <div class="finalscore">${fmt(e.score)}</div>
+      <p>${rank ? `#${rank} on your leaderboard` : 'Added to your leaderboard'}</p>
+      <div class="lbd" style="justify-content:center">${entryDetails(cleanEntry(e))}</div>
+      ${postNote ? `<p style="font-size:13px">${esc(postNote)}</p>` : ''}
+    </div>
+    <div class="acts"><button class="btn ghost" data-act="board">🏆 Leaderboard</button><button class="btn money" data-act="restart">🔄 Start a new life</button></div>`, { locked: true });
+}
+async function postScore(entry) {
+  if (!dbRef || !myId) { postNote = 'Your score is saved in this browser.'; }
+  else {
+    try {
+      const ref = dbRef.doc('scores/' + myId);
+      const snap = await ref.get();
+      const prev = snap.exists && Array.isArray(snap.data().entries) ? snap.data().entries.map(cleanEntry).filter(Boolean) : [];
+      const entries = [...prev, entry].sort((a, b) => b.score - a.score).slice(0, 10);
+      await ref.set({ entries });
+      postNote = 'Your score was posted to the shared leaderboard.';
+    } catch (err) {
+      postNote = 'Your score is saved in this browser. Posting to the shared leaderboard needs Contributor access to this page.';
+    }
+  }
+  if (boardOpen) drawBoard(); else if (S.ended && S.ended.at === entry.at && !modal.hidden) showEnd();
+}
+async function initDb() {
+  if (!window.claude || !window.claude.use) return;
+  try {
+    const [d, u] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+    if (!d) return;
+    dbRef = d;
+    try { myId = u ? await u.id() : null; } catch (e) { myId = null; }
+    d.collection('scores').onSnapshot(snap => {
+      shared = snap.docs.flatMap(doc => { const b = doc.data(); return b && Array.isArray(b.entries) ? b.entries : []; })
+        .map(cleanEntry).filter(Boolean).sort((a, b) => b.score - a.score).slice(0, 50);
+      if (boardOpen) drawBoard();
+    }, () => { dbRef = null; if (boardOpen) drawBoard(); });
+  } catch (e) { dbRef = null; }
+}
+function drawBoard() {
+  const hasShared = !!dbRef;
+  const tab = hasShared ? boardTab : 'mine';
+  const list = tab === 'all' ? shared : loadBoard().map(cleanEntry).filter(Boolean);
+  const medal = i => ['🥇', '🥈', '🥉'][i] || '#' + (i + 1);
+  const mine = S.ended && S.ended.at;
+  openModal(`<div class="dh"><div class="ic">🏆</div><div><div class="eyebrow">Net worth at age ${MAX_AGE}</div><h2>Leaderboard</h2></div></div>
+    ${hasShared ? `<div class="seg" role="group" aria-label="Leaderboard view"><button data-act="boardtab" data-id="all" aria-pressed="${tab === 'all'}">Everyone</button><button data-act="boardtab" data-id="mine" aria-pressed="${tab === 'mine'}">My lives</button></div>` : ''}
+    ${list.length ? `<ol class="lb">${list.slice(0, 25).map((e, i) => `<li class="${mine && e.at === mine && e.name === S.ended.name ? 'me' : ''}"><span class="rk">${medal(i)}</span><span class="who"><b>${esc(e.name)}</b><span class="lbd">${entryDetails(e)}</span></span><span class="sc"><small>Net worth</small>${fmt(e.score)}</span></li>`).join('')}</ol>`
+      : `<div class="empty">No finished lives yet. Reach age ${MAX_AGE} to post your first score.</div>`}
+    <p style="font-size:13px;margin-top:12px">When you turn ${MAX_AGE}, your life ends and your net worth (cash + property) becomes your score.</p>
+    ${postNote ? `<p style="font-size:13px">${esc(postNote)}</p>` : ''}
+    <div class="acts"><button class="btn ghost" data-act="close">Close</button></div>`);
+  boardOpen = true;
+}
+
+/* ================= GAME LOOP ================= */
+function birthday() {
+  const unlocked = [
+    ...UNLOCKS.filter(u => u.age === S.age).map(u => `${u.icon} ${u.title.replace(' unlocked', '')}`),
+    ...JOBS.filter(j => j.age === S.age && j.age > 17).map(j => `${j.icon} ${j.name} job`),
+  ];
+  toast(`🎂 You turned ${S.age}!` + (unlocked.length ? ` Unlocked: ${unlocked.join(', ')}` : ''), unlocked.length ? 5000 : 3200);
+}
+
+let floatAcc = 0, floatSum = 0, saveAcc = 0;
+function tick(dt) {
+  const ji = jobIncome(), ki = kidIncome();
+  const gain = (ji + ki) * dt;
+  S.money += gain; S.stats.earned += gain; S.stats.kidsEarned += ki * dt;
+  S.jobs.forEach(j => { j.earned += jobRate(j) * dt; j.t += dt; });
+  S.kids.forEach(k => {
+    k.earned = (k.earned || 0) + kidRate(k) * dt;
+    // Happiness slowly drains; your house and car set the ceiling it can reach.
+    const max = kidTarget(k);
+    k.hap = k.hap > max ? Math.max(max, k.hap - 0.6 * dt) : Math.max(5, k.hap - KID_HAPPINESS_DECAY * dt);
+  });
+  S.cd = Math.max(0, S.cd - dt);
+  S.famCd = Math.max(0, S.famCd - dt);
+  S.olderCd = Math.max(0, S.olderCd - dt);
+  S.yearT += dt;
+  while (S.yearT >= YEAR_SECONDS && !S.ended) { S.yearT -= YEAR_SECONDS; ageUp(); }
+  floatAcc += dt; floatSum += gain;
+  if (floatAcc >= 1) {
+    if (floatSum > 0 && !document.hidden) {
+      const f = document.createElement('span'); f.className = 'float'; f.textContent = '+' + fmt(floatSum);
+      $('#wallet').appendChild(f); setTimeout(() => f.remove(), 1400);
+    }
+    floatAcc = 0; floatSum = 0;
+  }
+  saveAcc += dt; if (saveAcc > 3) { saveAcc = 0; save(); }
+}
+
+let last = performance.now();
+function loop() {
+  const now = performance.now();
+  const dt = Math.min(5, (now - last) / 1000); last = now;
+  if (dt > 0 && S.name && !S.ended && !S.paused) tick(dt);
+  if (structKey() !== lastKey) render(); else live();
+}
+
+function start(snap) {
+  if (snap && snap.v === 1) load(snap);
+  window.claude?.hot?.snapshot?.(() => JSON.parse(JSON.stringify(S)));
+  render();
+  setInterval(loop, 100);
+  if (S.ended) showEnd(); else if (!S.name) welcome();
+  initDb();
+  addEventListener('beforeunload', save);
+  document.addEventListener('visibilitychange', () => { last = performance.now(); if (document.hidden) save(); });
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+})();
+</script>

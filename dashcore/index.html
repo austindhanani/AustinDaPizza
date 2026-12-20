@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#140f3d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>DASHCORE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="game" aria-label="DASHCORE game"></canvas>
+
+  <!-- In-game HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-left">
+      <div id="hud-dist">0<span>m</span></div>
+      <div id="hud-time">0.0s</div>
+      <div id="hud-progress"><div id="hud-progress-bar"></div></div>
+      <div id="hud-perk" class="hidden">HIGH JUMP</div>
+    </div>
+    <div id="practice-badge" class="hidden">PRACTICE MODE · NO DEATHS</div>
+    <button id="btn-endrun" class="hidden" type="button">END RUN</button>
+    <button id="btn-pause" class="icon-btn" aria-label="Pause"><span></span><span></span></button>
+    <div id="toast"></div>
+  </div>
+
+  <!-- MAIN MENU -->
+  <section class="screen active" id="screen-menu">
+    <div class="panel menu-panel">
+      <h1 class="title"><span>DASH</span>CORE</h1>
+      <p class="subtitle">TAP · JUMP · SURVIVE</p>
+      <div class="menu-buttons">
+        <button class="btn btn-primary" data-action="play">PLAY</button>
+        <button class="btn" data-action="skins">SKINS</button>
+        <button class="btn" data-action="settings">SETTINGS</button>
+        <button class="btn" data-action="best">BEST SCORE</button>
+      </div>
+      <p class="hint">SPACE / CLICK / TAP to jump</p>
+    </div>
+  </section>
+
+  <!-- MODE SELECT -->
+  <section class="screen" id="screen-mode">
+    <div class="panel">
+      <h2>SELECT MODE</h2>
+      <button class="btn btn-mode btn-primary" data-action="endless">
+        <strong>ENDLESS</strong><small>One hit and it's over. Chase your best distance.</small>
+      </button>
+      <button class="btn btn-mode btn-practice" data-action="practice">
+        <strong>PRACTICE</strong><small>You can't die. Learn the patterns.</small>
+      </button>
+      <button class="btn btn-ghost" data-action="back">BACK</button>
+    </div>
+  </section>
+
+  <!-- SKINS -->
+  <section class="screen" id="screen-skins">
+    <div class="panel wide">
+      <h2>SKINS</h2>
+      <p class="muted" id="skins-count"></p>
+      <div id="skin-grid"></div>
+      <button class="btn btn-ghost" data-action="back">BACK</button>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="screen" id="screen-settings">
+    <div class="panel">
+      <h2>SETTINGS</h2>
+      <div class="setting">
+        <label>GRAPHICS</label>
+        <div class="segmented" id="gfx-select">
+          <button data-gfx="low">LOW</button>
+          <button data-gfx="medium">MEDIUM</button>
+          <button data-gfx="high">HIGH</button>
+        </div>
+        <p class="muted small" id="gfx-desc"></p>
+      </div>
+      <div class="setting">
+        <label for="vol">MUSIC VOLUME <span id="vol-val">70%</span></label>
+        <input type="range" id="vol" min="0" max="100" step="1" value="70">
+      </div>
+      <div class="setting">
+        <label>MUSIC</label>
+        <button class="btn btn-toggle" id="btn-mute">MUSIC: ON</button>
+        <p class="muted small" id="track-name"></p>
+      </div>
+      <div class="setting">
+        <label for="code-input">SPECIAL CODE</label>
+        <div class="code-row">
+          <input id="code-input" type="text" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ENTER CODE">
+          <button class="btn btn-code" id="btn-redeem" type="button">REDEEM</button>
+        </div>
+        <p class="muted small" id="code-msg" aria-live="polite"></p>
+        <button class="btn btn-toggle hidden" id="btn-highjump" type="button">HIGH JUMP (+70%): ON</button>
+        <button class="btn btn-toggle hidden" id="btn-invincible" type="button">INVINCIBLE (ENDLESS): ON</button>
+      </div>
+      <button class="btn btn-ghost" data-action="back">BACK</button>
+    </div>
+  </section>
+
+  <!-- BEST SCORE -->
+  <section class="screen" id="screen-best">
+    <div class="panel">
+      <h2>BEST SCORE</h2>
+      <div class="stats">
+        <div class="stat big"><span>BEST DISTANCE</span><strong id="best-dist">0 m</strong></div>
+        <div class="stat"><span>BEST SURVIVAL TIME</span><strong id="best-time">0.0s</strong></div>
+        <div class="stat"><span>ENDLESS ATTEMPTS</span><strong id="best-attempts">0</strong></div>
+        <div class="stat"><span>SKINS UNLOCKED</span><strong id="best-skins">1 / 10</strong></div>
+      </div>
+      <p class="muted" id="best-next"></p>
+      <button class="btn btn-ghost" data-action="back">BACK</button>
+    </div>
+  </section>
+
+  <!-- PAUSE -->
+  <section class="screen" id="screen-pause">
+    <div class="panel">
+      <h2>PAUSED</h2>
+      <p class="muted" id="pause-info"></p>
+      <button class="btn btn-primary" data-action="resume">RESUME</button>
+      <button class="btn btn-endrun hidden" id="btn-pause-endrun" data-action="endrun">END RUN &amp; SAVE</button>
+      <button class="btn" data-action="menu">MAIN MENU</button>
+    </div>
+  </section>
+
+  <!-- GAME OVER -->
+  <section class="screen" id="screen-over">
+    <div class="panel">
+      <h2 class="gameover" id="over-title">GAME OVER</h2>
+      <div id="new-best" class="new-best hidden">NEW BEST!</div>
+      <div class="stats">
+        <div class="stat big"><span>DISTANCE</span><strong id="over-dist">0 m</strong></div>
+        <div class="stat"><span>SURVIVAL TIME</span><strong id="over-time">0.0s</strong></div>
+        <div class="stat"><span>PERSONAL BEST</span><strong id="over-best">0 m</strong></div>
+      </div>
+      <p class="unlock-note hidden" id="over-unlock"></p>
+      <button class="btn btn-primary" data-action="restart">RESTART</button>
+      <button class="btn" data-action="menu">MAIN MENU</button>
+      <p class="hint">Press SPACE to restart</p>
+    </div>
+  </section>
+</div>
+
+<script src="js/logic.js"></script>
+<script src="js/save.js"></script>
+<script src="js/skins.js"></script>
+<script src="js/music.js"></script>
+<script src="js/render.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
