@@ -1150,15 +1150,6 @@
           <path d="M6.2 9.4v10.4M9.6 8.4v12.4M14.4 8.4v12.4M17.8 9.4v10.4" stroke="var(--void-2)" stroke-width="1.2" stroke-linecap="round" opacity="0.55"/>
         </svg>
       </button>
-      <button class="icon-btn" id="rocketBtn" aria-haspopup="dialog" aria-label="Enter the password">
-        <svg viewBox="0 0 24 24" fill="none">
-          <path d="M12 2.2c2.6 2.3 4.2 6 4.2 9.8 0 2.1-.5 4-1.3 5.6H9.1c-.8-1.6-1.3-3.5-1.3-5.6 0-3.8 1.6-7.5 4.2-9.8Z" fill="currentColor"/>
-          <circle cx="12" cy="10.5" r="1.7" fill="var(--void-2)"/>
-          <path d="M8.2 13.5l-3.4 3.2 1 .4 2.8-1.6z" fill="currentColor"/>
-          <path d="M15.8 13.5l3.4 3.2-1 .4-2.8-1.6z" fill="currentColor"/>
-          <path d="M10 17.6h4l-.6 2.6a1.7 1.7 0 01-2.8 0z" fill="currentColor"/>
-        </svg>
-      </button>
       <button class="icon-btn" id="vipBtn" aria-haspopup="dialog" aria-label="Get VIP" data-vip-active="false">
         <svg viewBox="0 0 24 24" fill="none">
           <path d="M3 18h18l2-10-6 4-6-9-6 9-6-4 2 10z" fill="currentColor"/>
@@ -1548,32 +1539,6 @@
   </div>
 </div>
 
-<div class="overlay" id="rocketOverlay">
-  <div class="modal" id="rocketModal" role="dialog" aria-modal="true" aria-labelledby="rocketTitle" style="max-width:380px;">
-    <div class="pmodal-head">
-      <h3 id="rocketTitle">🚀 Enter the password</h3>
-      <button class="mclose" id="rocketClose" aria-label="Close" style="position:static;background:none;border:none;">
-        <svg viewBox="0 0 20 20" width="16" height="16"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-      </button>
-    </div>
-    <div class="pmodal-body">
-      <div id="rocketStepPassword">
-        <label class="field-label" for="rocketPasswordInput">Enter the password</label>
-        <input class="name-input" id="rocketPasswordInput" type="text" placeholder="Password" autocomplete="off">
-        <button class="play-btn" id="rocketSubmitBtn" style="width:100%;justify-content:center;margin-top:14px;">Submit</button>
-        <div class="codes-msg" id="rocketMsg"></div>
-      </div>
-      <div id="rocketStepAsk" hidden style="text-align:center;padding:6px 0 2px;">
-        <div style="font-size:3rem;line-height:1;margin-bottom:12px;">🛰️</div>
-        <h3 style="font-family:var(--font-display);font-weight:400;font-size:1.05rem;margin-bottom:16px;line-height:1.45;">Would you like to go to Austin's Space Debris Quiz (IN FRENCH)?</h3>
-        <div class="row" style="justify-content:center;gap:10px;">
-          <a class="play-btn" id="rocketYesBtn" href="https://claude.ai/artifact/S1hsgtvTmHJvH3QfkLt398" target="_blank" rel="noopener noreferrer" style="margin-top:0;">Yes</a>
-          <button class="ghost-btn" id="rocketNoBtn">No</button>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
 
 <div class="overlay" id="xmasOverlay">
   <div class="modal" id="xmasModal" role="dialog" aria-modal="true" aria-labelledby="xmasTitle" style="max-width:380px;">
@@ -1594,7 +1559,7 @@
         <div style="font-size:3rem;line-height:1;margin-bottom:12px;">🦌</div>
         <h3 style="font-family:var(--font-display);font-weight:400;font-size:1.25rem;margin-bottom:8px;">Early Access Unlocked!</h3>
         <p style="color:var(--star-dim);font-size:0.86rem;line-height:1.5;margin:0 0 18px;">You can play the AUG Reindeer Event a few days early.</p>
-        <a class="play-btn" id="xmasPlayBtn" href="https://claude.ai/artifact/H4iTEDjtDtucXtFGSp8mWV" target="_blank" rel="noopener noreferrer" style="width:100%;justify-content:center;">Play Now</a>
+        <a class="play-btn" id="xmasPlayBtn" href="../reindeer-event/" target="_blank" rel="noopener noreferrer" style="width:100%;justify-content:center;">Play Now</a>
       </div>
     </div>
   </div>
@@ -3040,49 +3005,6 @@
   document.getElementById('aboutDoneBtn').addEventListener('click', closeAbout);
   aboutOverlay.addEventListener('click', function(e){ if(e.target === aboutOverlay) closeAbout(); });
 
-  /* ---- Rocket password ---- */
-  var ROCKET_END = Date.parse('2027-02-20T20:00:00Z');
-  var ROCKET_PASSWORD = 'rm305';
-  var rocketBtn = document.getElementById('rocketBtn');
-  var rocketOverlay = document.getElementById('rocketOverlay');
-  var rocketStepPassword = document.getElementById('rocketStepPassword');
-  var rocketStepAsk = document.getElementById('rocketStepAsk');
-  var rocketPasswordInput = document.getElementById('rocketPasswordInput');
-  var rocketMsg = document.getElementById('rocketMsg');
-  function rocketExpired(){ return Date.now() >= ROCKET_END; }
-  function refreshRocketBtn(){
-    if(rocketBtn) rocketBtn.hidden = rocketExpired();
-  }
-  function openRocket(){
-    rocketStepPassword.hidden = false;
-    rocketStepAsk.hidden = true;
-    rocketPasswordInput.value = '';
-    rocketMsg.textContent = '';
-    rocketMsg.className = 'codes-msg';
-    rocketOverlay.classList.add('open');
-    setTimeout(function(){ rocketPasswordInput.focus(); }, 50);
-  }
-  function closeRocket(){ rocketOverlay.classList.remove('open'); }
-  function submitRocketPassword(){
-    var val = rocketPasswordInput.value;
-    if(val.toLowerCase() === ROCKET_PASSWORD){
-      rocketStepPassword.hidden = true;
-      rocketStepAsk.hidden = false;
-    } else {
-      rocketMsg.textContent = 'Incorrect password.';
-      rocketMsg.className = 'codes-msg error';
-    }
-  }
-  refreshRocketBtn();
-  if(rocketBtn) rocketBtn.addEventListener('click', openRocket);
-  document.getElementById('rocketClose').addEventListener('click', closeRocket);
-  rocketOverlay.addEventListener('click', function(e){ if(e.target === rocketOverlay) closeRocket(); });
-  document.getElementById('rocketSubmitBtn').addEventListener('click', submitRocketPassword);
-  rocketPasswordInput.addEventListener('keydown', function(e){
-    if(e.key === 'Enter'){ e.preventDefault(); submitRocketPassword(); }
-  });
-  document.getElementById('rocketNoBtn').addEventListener('click', closeRocket);
-  document.getElementById('rocketYesBtn').addEventListener('click', closeRocket);
 
   /* ---- Christmas early access ---- */
   var XMAS_CODE = 'CHRISTMAS';
@@ -3203,7 +3125,6 @@
   setInterval(function(){
     renderXmasUI();
     applyTheme(profile.theme);
-    refreshRocketBtn();
   }, 30000);
 
   /* ---- Tutorial ---- */
@@ -3646,7 +3567,6 @@
     else if(codeVaultOverlay.classList.contains('open')) closeCodeVault();
     else if(aboutOverlay.classList.contains('open')) closeAbout();
     else if(xmasOverlay.classList.contains('open')) closeXmas();
-    else if(rocketOverlay.classList.contains('open')) closeRocket();
     else if(!tutorialOverlay.hidden) closeTutorial();
     else if(halloweenOverlay.classList.contains('open')) closeHalloween();
     else if(ghostHuntOverlay.classList.contains('open')) closeGhostHunt();
