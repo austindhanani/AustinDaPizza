@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Supercar Trivia Quiz</title>
+<style>
+  :root {
+    --bg: #05060a;
+    --panel: #0d0f16;
+    --panel-2: #11131c;
+    --cyan: #35e7ff;
+    --magenta: #ff3ec9;
+    --gold: #ffd25c;
+    --gold-2: #ffb400;
+    --green: #35ffa0;
+    --red: #ff5c7a;
+    --text: #e8ecf5;
+    --muted: #7d8399;
+    --border: rgba(255,255,255,0.08);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+    overflow-x: hidden;
+  }
+
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% 0%, rgba(53,231,255,0.10), transparent 60%),
+      radial-gradient(ellipse 70% 40% at 80% 100%, rgba(255,62,201,0.08), transparent 60%),
+      linear-gradient(180deg, #05060a 0%, #070912 55%, #0a0c16 100%);
+  }
+
+  .grid-floor {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 45vh;
+    background-image:
+      linear-gradient(rgba(53,231,255,0.18) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(53,231,255,0.18) 1px, transparent 1px);
+    background-size: 60px 60px;
+    transform: perspective(300px) rotateX(60deg);
+    transform-origin: bottom;
+    opacity: 0.3;
+    mask-image: linear-gradient(to top, black, transparent);
+    -webkit-mask-image: linear-gradient(to top, black, transparent);
+  }
+
+  .stars {
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(1.5px 1.5px at 20% 20%, rgba(255,255,255,0.5), transparent),
+      radial-gradient(1.5px 1.5px at 60% 10%, rgba(255,255,255,0.4), transparent),
+      radial-gradient(1px 1px at 80% 30%, rgba(255,255,255,0.5), transparent),
+      radial-gradient(1px 1px at 35% 45%, rgba(255,255,255,0.35), transparent),
+      radial-gradient(1.5px 1.5px at 90% 15%, rgba(255,255,255,0.4), transparent),
+      radial-gradient(1px 1px at 10% 55%, rgba(255,255,255,0.3), transparent);
+    opacity: 0.6;
+  }
+
+  .page {
+    position: relative;
+    z-index: 1;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 56px 24px 90px;
+  }
+
+  header.hero {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .eyebrow {
+    display: inline-block;
+    font-size: 12px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--cyan);
+    padding: 6px 16px;
+    border: 1px solid rgba(53,231,255,0.35);
+    border-radius: 999px;
+    background: rgba(53,231,255,0.06);
+    margin-bottom: 22px;
+  }
+
+  h1 {
+    font-size: clamp(28px, 5vw, 44px);
+    line-height: 1.1;
+    letter-spacing: 0.5px;
+    margin: 0 0 14px;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+
+  h1 .accent { color: var(--gold); text-shadow: 0 0 24px rgba(255,178,0,0.35); }
+
+  .sub {
+    color: var(--muted);
+    font-size: 15px;
+    max-width: 480px;
+    margin: 0 auto;
+    letter-spacing: 0.3px;
+  }
+
+  /* progress */
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--cyan), var(--gold));
+    transition: width 0.35s ease;
+  }
+
+  .progress-label {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+
+  .score-chip {
+    font-size: 12px;
+    color: var(--gold);
+    letter-spacing: 1px;
+    white-space: nowrap;
+    font-weight: 700;
+  }
+
+  /* card */
+  .card {
+    position: relative;
+    background: linear-gradient(180deg, var(--panel), var(--panel-2));
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 30px 28px 28px;
+  }
+
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(255,62,201,0.1);
+    color: var(--magenta);
+    border: 1px solid rgba(255,62,201,0.3);
+    margin-bottom: 18px;
+  }
+
+  .question {
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.4;
+    margin: 0 0 26px;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .option {
+    text-align: left;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-size: 15px;
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+    font-family: inherit;
+  }
+
+  .option:hover:not(:disabled) {
+    border-color: rgba(53,231,255,0.4);
+    background: rgba(53,231,255,0.06);
+  }
+
+  .option:disabled { cursor: default; }
+
+  .option.correct {
+    border-color: rgba(53,255,160,0.6);
+    background: rgba(53,255,160,0.1);
+    color: var(--green);
+    font-weight: 700;
+  }
+
+  .option.incorrect {
+    border-color: rgba(255,92,122,0.6);
+    background: rgba(255,92,122,0.1);
+    color: var(--red);
+    font-weight: 700;
+  }
+
+  .next-row {
+    margin-top: 26px;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .btn {
+    background: linear-gradient(135deg, var(--gold), var(--gold-2));
+    color: #14100a;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 26px;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.1s ease;
+  }
+
+  .btn.visible { opacity: 1; pointer-events: auto; }
+  .btn:active { transform: scale(0.97); }
+
+  /* results */
+  .results {
+    text-align: center;
+  }
+
+  .results .score-big {
+    font-size: 64px;
+    font-weight: 800;
+    color: var(--gold);
+    text-shadow: 0 0 30px rgba(255,178,0,0.35);
+    margin: 6px 0 2px;
+  }
+
+  .results .score-sub {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 28px;
+  }
+
+  .rating-badge {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 10px 26px;
+    border-radius: 999px;
+    margin-bottom: 30px;
+  }
+
+  .rating-Beginner { background: rgba(125,131,153,0.15); color: var(--muted); border: 1px solid rgba(125,131,153,0.4); }
+  .rating-Amateur  { background: rgba(53,231,255,0.1); color: var(--cyan); border: 1px solid rgba(53,231,255,0.4); }
+  .rating-Pro      { background: rgba(255,62,201,0.1); color: var(--magenta); border: 1px solid rgba(255,62,201,0.4); }
+  .rating-Expert   { background: rgba(53,255,160,0.1); color: var(--green); border: 1px solid rgba(53,255,160,0.4); }
+  .rating-Master   { background: linear-gradient(135deg, rgba(255,210,92,0.18), rgba(255,180,0,0.08)); color: var(--gold); border: 1px solid rgba(255,178,0,0.5); }
+
+  .rating-desc {
+    color: var(--muted);
+    font-size: 14px;
+    max-width: 420px;
+    margin: 0 auto 32px;
+    line-height: 1.5;
+  }
+
+  .restart-btn {
+    background: transparent;
+    color: var(--cyan);
+    border: 1px solid rgba(53,231,255,0.4);
+    border-radius: 10px;
+    padding: 12px 26px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .restart-btn:hover { background: rgba(53,231,255,0.08); }
+
+  footer {
+    text-align: center;
+    margin-top: 40px;
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 0.5px;
+  }
+
+  @media (max-width: 480px) {
+    .card { padding: 24px 20px 22px; }
+    .question { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="backdrop">
+  <div class="stars"></div>
+  <div class="grid-floor"></div>
+</div>
+
+<div class="page">
+
+  <header class="hero">
+    <span class="eyebrow">Hypercar Knowledge Test</span>
+    <h1>Supercar <span class="accent">Trivia</span> Quiz</h1>
+    <p class="sub">Bugatti, Lamborghini &amp; Ferrari — top speed, horsepower, and 0&ndash;60 times. How well do you really know them?</p>
+  </header>
+
+  <div id="quiz-area">
+    <div class="progress-wrap">
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="progress-label" id="progress-label">Question 1 / 25</div>
+      <div class="score-chip" id="score-chip">Score: 0</div>
+    </div>
+
+    <div class="card">
+      <span class="tag" id="q-tag">Top Speed</span>
+      <p class="question" id="q-text">Loading question...</p>
+      <div class="options" id="q-options"></div>
+      <div class="next-row">
+        <button class="btn" id="next-btn">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="results-area" style="display:none;">
+    <div class="card results">
+      <div class="progress-label">Final Score</div>
+      <div class="score-big" id="final-score">0 / 25</div>
+      <div class="score-sub" id="final-pct">0%</div>
+      <div class="rating-badge" id="rating-badge">Rating</div>
+      <p class="rating-desc" id="rating-desc"></p>
+      <button class="restart-btn" id="restart-btn">Take It Again</button>
+    </div>
+  </div>
+
+  <footer>Figures are approximate manufacturer specifications and vary by model year and configuration.</footer>
+
+</div>
+
+<script>
+  const QUESTIONS = [
+    { tag: "Top Speed", q: "What is the top speed of the Bugatti Veyron 16.4?", options: ["220 mph", "253 mph", "267 mph", "230 mph"], correct: 1 },
+    { tag: "Top Speed", q: "What was the record top speed of the Bugatti Veyron Super Sport?", options: ["253 mph", "261 mph", "268 mph", "277 mph"], correct: 2 },
+    { tag: "Top Speed", q: "What is the electronically limited top speed of the standard Bugatti Chiron?", options: ["230 mph", "249 mph", "261 mph", "273 mph"], correct: 2 },
+    { tag: "Top Speed", q: "In 2019, a modified Bugatti Chiron became the first production-based car to break 300 mph. What speed did it hit?", options: ["298 mph", "304.77 mph", "290 mph", "311 mph"], correct: 1 },
+    { tag: "Top Speed", q: "What is the top speed of the Bugatti Divo, which trades top speed for cornering ability?", options: ["236 mph", "261 mph", "220 mph", "249 mph"], correct: 0 },
+    { tag: "Top Speed", q: "What is the top speed of the Lamborghini Aventador?", options: ["202 mph", "211 mph", "217 mph", "230 mph"], correct: 2 },
+    { tag: "Top Speed", q: "What is the top speed of the Lamborghini Huracan Evo?", options: ["192 mph", "202 mph", "211 mph", "220 mph"], correct: 1 },
+    { tag: "Top Speed", q: "What is the top speed of the Lamborghini Revuelto, Lamborghini's V12 hybrid flagship?", options: ["205 mph", "217 mph", "230 mph", "250 mph"], correct: 1 },
+    { tag: "Top Speed", q: "What is the top speed of the Lamborghini Urus Performante SUV?", options: ["190 mph", "196 mph", "205 mph", "180 mph"], correct: 1 },
+    { tag: "Top Speed", q: "What is the top speed of the Ferrari LaFerrari?", options: ["211 mph", "217 mph", "230 mph", "205 mph"], correct: 1 },
+    { tag: "Top Speed", q: "What is the top speed of the Ferrari SF90 Stradale?", options: ["205 mph", "211 mph", "218 mph", "225 mph"], correct: 1 },
+    { tag: "Top Speed", q: "What is the top speed of the Ferrari 812 Superfast?", options: ["205 mph", "211 mph", "217 mph", "225 mph"], correct: 1 },
+    { tag: "Top Speed", q: "What is the top speed of the Ferrari Enzo?", options: ["211 mph", "218 mph", "230 mph", "205 mph"], correct: 1 },
+    { tag: "Top Speed", q: "What is the top speed of the Ferrari Daytona SP3?", options: ["205 mph", "211 mph", "218 mph", "230 mph"], correct: 1 },
+    { tag: "Horsepower", q: "How much horsepower does the Bugatti Chiron's 8.0L quad-turbo W16 engine produce?", options: ["1,001 hp", "1,200 hp", "1,479 hp", "1,600 hp"], correct: 2 },
+    { tag: "Horsepower", q: "How much horsepower does the original Bugatti Veyron 16.4 produce?", options: ["1,001 hp", "1,200 hp", "1,479 hp", "900 hp"], correct: 0 },
+    { tag: "Horsepower", q: "How much horsepower does the Bugatti Bolide track-only hypercar produce?", options: ["1,479 hp", "1,600 hp", "1,825 hp", "2,000 hp"], correct: 2 },
+    { tag: "Horsepower", q: "How much horsepower does the Lamborghini Aventador SVJ produce?", options: ["631 hp", "730 hp", "759 hp", "800 hp"], correct: 2 },
+    { tag: "Horsepower", q: "How much horsepower does the Lamborghini Huracan Evo produce?", options: ["571 hp", "602 hp", "631 hp", "650 hp"], correct: 2 },
+    { tag: "Horsepower", q: "How much combined horsepower does the hybrid V12 Lamborghini Revuelto produce?", options: ["850 hp", "949 hp", "1,001 hp", "1,100 hp"], correct: 2 },
+    { tag: "Horsepower", q: "How much horsepower does the Lamborghini Urus Performante produce?", options: ["641 hp", "657 hp", "666 hp", "600 hp"], correct: 0 },
+    { tag: "Horsepower", q: "How much combined horsepower does the Lamborghini Countach LPI 800-4 produce?", options: ["730 hp", "759 hp", "803 hp", "850 hp"], correct: 2 },
+    { tag: "Horsepower", q: "How much combined horsepower does the hybrid Ferrari LaFerrari produce?", options: ["800 hp", "900 hp", "949 hp", "1,000 hp"], correct: 2 },
+    { tag: "Horsepower", q: "How much combined horsepower does the hybrid Ferrari SF90 Stradale produce?", options: ["789 hp", "849 hp", "949 hp", "986 hp"], correct: 3 },
+    { tag: "Horsepower", q: "How much horsepower does the Ferrari 812 Superfast's naturally aspirated V12 produce?", options: ["710 hp", "789 hp", "819 hp", "850 hp"], correct: 1 },
+    { tag: "Horsepower", q: "How much horsepower does the Ferrari F8 Tributo produce?", options: ["661 hp", "710 hp", "789 hp", "740 hp"], correct: 1 },
+    { tag: "Horsepower", q: "How much combined horsepower does the hybrid Ferrari 296 GTB produce?", options: ["710 hp", "789 hp", "819 hp", "900 hp"], correct: 2 },
+    { tag: "0-60 mph", q: "How quickly does the Bugatti Chiron accelerate from 0-60 mph?", options: ["2.0 sec", "2.4 sec", "2.9 sec", "3.2 sec"], correct: 1 },
+    { tag: "0-60 mph", q: "How quickly does the Lamborghini Aventador SVJ accelerate from 0-60 mph?", options: ["2.5 sec", "2.8 sec", "3.1 sec", "3.4 sec"], correct: 1 },
+    { tag: "0-60 mph", q: "How quickly does the Lamborghini Huracan Evo accelerate from 0-60 mph?", options: ["2.5 sec", "2.9 sec", "3.2 sec", "3.5 sec"], correct: 1 },
+    { tag: "0-60 mph", q: "How quickly does the Lamborghini Revuelto accelerate from 0-60 mph?", options: ["2.1 sec", "2.5 sec", "2.9 sec", "3.3 sec"], correct: 1 },
+    { tag: "0-60 mph", q: "How quickly does the Ferrari LaFerrari accelerate from 0-60 mph?", options: ["2.0 sec", "2.4 sec", "2.9 sec", "3.1 sec"], correct: 1 },
+    { tag: "0-60 mph", q: "How quickly does the Ferrari SF90 Stradale accelerate from 0-60 mph?", options: ["2.5 sec", "2.9 sec", "3.2 sec", "3.5 sec"], correct: 0 },
+    { tag: "0-60 mph", q: "How quickly does the Ferrari 812 Superfast accelerate from 0-60 mph?", options: ["2.4 sec", "2.9 sec", "3.3 sec", "3.6 sec"], correct: 1 },
+  ];
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  let quiz = [];
+  let current = 0;
+  let score = 0;
+  let answered = false;
+
+  const quizArea = document.getElementById('quiz-area');
+  const resultsArea = document.getElementById('results-area');
+  const progressFill = document.getElementById('progress-fill');
+  const progressLabel = document.getElementById('progress-label');
+  const scoreChip = document.getElementById('score-chip');
+  const qTag = document.getElementById('q-tag');
+  const qText = document.getElementById('q-text');
+  const qOptions = document.getElementById('q-options');
+  const nextBtn = document.getElementById('next-btn');
+
+  function startQuiz() {
+    quiz = shuffle(QUESTIONS);
+    current = 0;
+    score = 0;
+    answered = false;
+    resultsArea.style.display = 'none';
+    quizArea.style.display = 'block';
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    answered = false;
+    nextBtn.classList.remove('visible');
+    const item = quiz[current];
+    progressFill.style.width = ((current) / quiz.length * 100) + '%';
+    progressLabel.textContent = `Question ${current + 1} / ${quiz.length}`;
+    scoreChip.textContent = `Score: ${score}`;
+    qTag.textContent = item.tag;
+    qText.textContent = item.q;
+    qOptions.innerHTML = '';
+
+    item.options.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'option';
+      btn.type = 'button';
+      btn.textContent = opt;
+      btn.addEventListener('click', () => selectOption(idx));
+      qOptions.appendChild(btn);
+    });
+  }
+
+  function selectOption(idx) {
+    if (answered) return;
+    answered = true;
+    const item = quiz[current];
+    const buttons = qOptions.querySelectorAll('.option');
+    buttons.forEach((b, i) => {
+      b.disabled = true;
+      if (i === item.correct) b.classList.add('correct');
+      else if (i === idx) b.classList.add('incorrect');
+    });
+    if (idx === item.correct) score++;
+    scoreChip.textContent = `Score: ${score}`;
+    nextBtn.classList.add('visible');
+    nextBtn.textContent = current === quiz.length - 1 ? 'See Results' : 'Next';
+  }
+
+  nextBtn.addEventListener('click', () => {
+    if (!answered) return;
+    current++;
+    if (current >= quiz.length) {
+      showResults();
+    } else {
+      renderQuestion();
+    }
+  });
+
+  function ratingFor(pct) {
+    if (pct <= 10) return { label: 'Beginner', desc: 'Just starting your supercar journey — time to pop the hood on some spec sheets.' };
+    if (pct <= 30) return { label: 'Amateur', desc: 'You know the big names, but the numbers still trip you up sometimes.' };
+    if (pct <= 50) return { label: 'Pro', desc: 'Solid grasp of horsepower and speed — you know your Ferraris from your Lamborghinis.' };
+    if (pct <= 79) return { label: 'Expert', desc: 'Impressive recall of top speeds and 0-60 times across three legendary brands.' };
+    return { label: 'Master', desc: 'Elite-level supercar knowledge. Bugatti, Lamborghini, and Ferrari have no secrets from you.' };
+  }
+
+  function showResults() {
+    quizArea.style.display = 'none';
+    resultsArea.style.display = 'block';
+    progressFill.style.width = '100%';
+    const pct = Math.round((score / quiz.length) * 100);
+    document.getElementById('final-score').textContent = `${score} / ${quiz.length}`;
+    document.getElementById('final-pct').textContent = `${pct}% correct`;
+    const rating = ratingFor(pct);
+    const badge = document.getElementById('rating-badge');
+    badge.textContent = rating.label;
+    badge.className = 'rating-badge rating-' + rating.label;
+    document.getElementById('rating-desc').textContent = rating.desc;
+  }
+
+  document.getElementById('restart-btn').addEventListener('click', startQuiz);
+
+  startQuiz();
+</script>
+
+</body>
+</html>
