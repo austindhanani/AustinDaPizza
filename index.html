@@ -578,6 +578,7 @@
   }
 
   .aug-cover {
+    display: block;
     position: relative;
     z-index: 1;
     max-width: 560px;
@@ -587,7 +588,15 @@
     overflow: hidden;
     border: 1px solid rgba(110,168,254,0.3);
     box-shadow: 0 0 0 1px rgba(59,130,246,0.1), 0 30px 70px -20px rgba(59,130,246,0.5);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
+
+  .aug-cover:hover, .aug-cover:focus-visible {
+    transform: translateY(-3px);
+    box-shadow: 0 0 0 1px rgba(59,130,246,0.2), 0 34px 80px -18px rgba(59,130,246,0.65);
+  }
+
+  .aug-cover img { width: 100%; height: auto; display: block; }
 
   .aug-inner p {
     position: relative;
@@ -784,7 +793,7 @@
 <body>
 
 <a class="promo-banner" href="https://www.youtube.com/@AustinDaPizza/featured" target="_blank" rel="noopener">
-  🔔 Subscribe so Austin can hit 1k!
+  🔔 Subscribe to AustinDaPizza YouTube channel!
 </a>
 
 <nav class="nav">
@@ -935,7 +944,9 @@
   <div class="aug-inner reveal">
     <span class="eyebrow">Austin's Universe of Games</span>
     <h2 class="sr-only">AUG — Austin's Universe of Games</h2>
-    <img class="aug-cover" src="images/aug-cover.png" alt="AUG by AustinDaPizza cover art — a player looking out over a futuristic games arcade beneath a glowing blue AUG crown logo">
+    <a class="aug-cover" href="/AUG/" aria-label="Launch AUG — Austin's Universe of Games">
+      <img src="images/aug-cover.png" alt="AUG by AustinDaPizza cover art — a player looking out over a futuristic games arcade beneath a glowing blue AUG crown logo">
+    </a>
     <p>
       Welcome to AUG — Austin's Universe of Games! This platform is packed with games for ages 5 to 12
       to try, play, and enjoy. It's made by a kid, for kids.
